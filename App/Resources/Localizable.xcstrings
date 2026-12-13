@@ -53,6 +53,7 @@
       }
     },
     "All" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -674,6 +675,7 @@
       }
     },
     "Night mode tints everything red so your eyes stay adapted to the dark." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
