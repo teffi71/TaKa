@@ -171,6 +171,17 @@ public enum CardParser {
                 continue
             }
 
+            if image(from: line) != nil {
+                flushParagraph()
+                var images: [CardImage] = []
+                while i < lines.count, let picture = image(from: trimmed(i)) {
+                    images.append(picture)
+                    i += 1
+                }
+                blocks.append(.images(images))
+                continue
+            }
+
             if isBullet(line) {
                 flushParagraph()
                 var items: [String] = []
@@ -208,6 +219,18 @@ public enum CardParser {
             return .note(kind: kind, text: rest)
         }
         return .note(kind: .info, text: text)
+    }
+
+    /// Parses `![Caption](path)` (the whole line). Returns nil for anything else.
+    static func image(from line: String) -> CardImage? {
+        guard line.hasPrefix("!["), line.hasSuffix(")"),
+              let close = line.range(of: "](")
+        else { return nil }
+        let caption = String(line[line.index(line.startIndex, offsetBy: 2)..<close.lowerBound])
+        let path = String(line[close.upperBound..<line.index(before: line.endIndex)])
+            .trimmingCharacters(in: .whitespaces)
+        guard !path.isEmpty, !path.contains(".."), !path.hasPrefix("/") else { return nil }
+        return CardImage(path: path, caption: caption.trimmingCharacters(in: .whitespaces))
     }
 
     static func isBullet(_ line: String) -> Bool {
@@ -252,6 +275,8 @@ public enum PlainText {
             case .table(let header, let rows):
                 parts.append(header.joined(separator: " "))
                 parts.append(contentsOf: rows.map { $0.joined(separator: " ") })
+            case .images(let images):
+                parts.append(contentsOf: images.map(\.caption))
             }
         }
         return parts.map(stripInline).joined(separator: "\n")

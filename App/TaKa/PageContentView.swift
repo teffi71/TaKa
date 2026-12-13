@@ -53,6 +53,9 @@ struct BlockView: View {
 
         case .note(let kind, let text):
             CalloutView(kind: kind, text: text, scale: scale)
+
+        case .images(let images):
+            ImageGridView(images: images, scale: scale)
         }
     }
 
@@ -64,13 +67,98 @@ struct BlockView: View {
                         .monospacedDigit()
                         .foregroundStyle(theme.accent(category))
                         .fontWeight(.bold)
-                    inlineText(item)
-                        .foregroundStyle(theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ListItemView(item: item, category: category, scale: scale)
                 }
             }
         }
         .font(.system(size: 17 * scale))
+    }
+}
+
+/// A Markdown link found in card text.
+struct MarkdownLink: Hashable {
+    let title: String
+    let url: URL
+    /// The full `[title](url)` text as written in the card.
+    let markdown: String
+
+    private static let pattern = try? NSRegularExpression(pattern: #"\[([^\]]+)\]\((https?://[^)\s]+)\)"#)
+
+    static func find(in text: String) -> [MarkdownLink] {
+        guard let pattern else { return [] }
+        let ns = text as NSString
+        return pattern.matches(in: text, range: NSRange(location: 0, length: ns.length)).compactMap { match in
+            guard let url = URL(string: ns.substring(with: match.range(at: 2))) else { return nil }
+            return MarkdownLink(title: ns.substring(with: match.range(at: 1)),
+                                url: url,
+                                markdown: ns.substring(with: match.range))
+        }
+    }
+}
+
+/// One list item. Links become real buttons, because the page's own tap
+/// handling (turning pages, full screen) can swallow taps on links in text.
+struct ListItemView: View {
+    @Environment(\.theme) private var theme
+    let item: String
+    let category: CardCategory
+    let scale: Double
+
+    var body: some View {
+        let links = MarkdownLink.find(in: item)
+        if let first = links.first, item.hasPrefix(first.markdown) {
+            // "[Title](url) – description": title as link, description below.
+            VStack(alignment: .leading, spacing: 2) {
+                linkButton(first, prominent: true)
+                let rest = Self.remainder(of: item, after: first)
+                if !rest.isEmpty {
+                    inlineText(rest)
+                        .font(.system(size: 15 * scale))
+                        .foregroundStyle(theme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                inlineText(Self.withoutLinks(item, links))
+                    .foregroundStyle(theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(links, id: \.self) { link in
+                    linkButton(link, prominent: false)
+                }
+            }
+        }
+    }
+
+    private func linkButton(_ link: MarkdownLink, prominent: Bool) -> some View {
+        Link(destination: link.url) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(link.title)
+                    .fontWeight(prominent ? .semibold : .regular)
+                Image(systemName: "arrow.up.right.square")
+                    .imageScale(.small)
+            }
+            .font(.system(size: (prominent ? 17 : 14) * scale))
+            .foregroundStyle(theme.accent(category))
+        }
+        .accessibilityHint(Text("Opens the website in your browser."))
+    }
+
+    /// Replaces `[title](url)` with the plain title; the link itself is shown as a button.
+    static func withoutLinks(_ item: String, _ links: [MarkdownLink]) -> String {
+        var text = item
+        for link in links {
+            text = text.replacingOccurrences(of: link.markdown, with: link.title)
+        }
+        return text
+    }
+
+    static func remainder(of item: String, after link: MarkdownLink) -> String {
+        var rest = String(item.dropFirst(link.markdown.count)).trimmingCharacters(in: .whitespaces)
+        for dash in ["–", "-", "—"] where rest.hasPrefix(dash) {
+            rest = String(rest.dropFirst(dash.count)).trimmingCharacters(in: .whitespaces)
+        }
+        return rest
     }
 }
 
@@ -183,6 +271,67 @@ struct TableBlockView: View {
 
     private func cell(_ row: [String], _ column: Int) -> String {
         column < row.count ? row[column] : ""
+    }
+}
+
+/// Pictures with captions (e.g. tactical symbols), three per row at normal size.
+struct ImageGridView: View {
+    @Environment(\.theme) private var theme
+    let images: [CardImage]
+    let scale: Double
+
+    private var columns: [GridItem] {
+        let count = scale > 1.6 ? 2 : 3
+        return Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: count)
+    }
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 14 * scale) {
+            ForEach(images, id: \.self) { image in
+                VStack(spacing: 6) {
+                    CardImageView(path: image.path)
+                        .padding(8)
+                        .frame(maxWidth: .infinity)
+                        .aspectRatio(1, contentMode: .fit)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                        .modifier(NightPDFModifier(active: theme.isNight))
+                        .accessibilityHidden(true)
+                    Text(image.caption)
+                        .font(.system(size: 13 * scale, weight: .medium))
+                        .foregroundStyle(theme.text)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// Loads a picture from the bundled Cards folder.
+struct CardImageView: View {
+    let path: String
+
+    private static let cache = NSCache<NSString, UIImage>()
+
+    private var image: UIImage? {
+        if let cached = Self.cache.object(forKey: path as NSString) { return cached }
+        guard let base = Bundle.main.url(forResource: "Cards", withExtension: nil),
+              let loaded = UIImage(contentsOfFile: base.appendingPathComponent(path).path) else { return nil }
+        Self.cache.setObject(loaded, forKey: path as NSString)
+        return loaded
+    }
+
+    var body: some View {
+        if let image {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+        } else {
+            Image(systemName: "photo")
+                .foregroundStyle(.secondary)
+        }
     }
 }
 

@@ -78,6 +78,17 @@ public enum NoteKind: String, Sendable {
     case example
 }
 
+/// A picture on a card: `![Caption](images/folder/file.png)`, path relative to the Cards folder.
+public struct CardImage: Hashable, Sendable {
+    public let path: String
+    public let caption: String
+
+    public init(path: String, caption: String) {
+        self.path = path
+        self.caption = caption
+    }
+}
+
 /// The small subset of Markdown that cards may use.
 /// Inline formatting (bold, italic, links) stays inside the strings and is
 /// rendered by the app.
@@ -88,4 +99,6 @@ public enum Block: Hashable, Sendable {
     case numbered([String])
     case table(header: [String], rows: [[String]])
     case note(kind: NoteKind, text: String)
+    /// Consecutive image lines, shown as a grid with captions.
+    case images([CardImage])
 }

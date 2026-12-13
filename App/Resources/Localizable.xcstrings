@@ -1290,6 +1290,16 @@
           }
         }
       }
+    },
+    "Opens the website in your browser.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Website im Browser."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -88,6 +88,28 @@ final class CardParserTests: XCTestCase {
         XCTAssertEqual(example.pages[0].blocks, [.note(kind: .example, text: "Heros 1 von Heros 2 – kommen")])
     }
 
+    func testImageGrid() throws {
+        let card = try CardParser.parse("""
+        ---
+        id: i
+        title: I
+        ---
+        # P
+        Text davor
+        ![Trupp](images/tz/trupp.png)
+        ![ Gruppe ](images/tz/gruppe.png)
+
+        ![Kaputt](../geheim.png)
+        """)
+        XCTAssertEqual(card.pages[0].blocks, [
+            .paragraph("Text davor"),
+            .images([CardImage(path: "images/tz/trupp.png", caption: "Trupp"),
+                     CardImage(path: "images/tz/gruppe.png", caption: "Gruppe")]),
+            .paragraph("![Kaputt](../geheim.png)")
+        ])
+        XCTAssertTrue(card.pages[0].plainText.contains("Gruppe"))
+    }
+
     func testWindowsLineEndings() throws {
         let card = try CardParser.parse("---\r\nid: w\r\ntitle: W\r\n---\r\n# P\r\n- a\r\n- b\r\n")
         XCTAssertEqual(card.pages[0].blocks, [.bullets(["a", "b"])])
@@ -261,6 +283,14 @@ final class BundledCardsTests: XCTestCase {
 
             for page in card.pages {
                 XCTAssertFalse(page.blocks.isEmpty, "\(card.id): page '\(page.title)' is empty")
+                for case let .images(images) in page.blocks {
+                    for image in images {
+                        let url = cardsDirectory.appendingPathComponent(image.path)
+                        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path),
+                                      "\(card.id): missing image \(image.path)")
+                        XCTAssertFalse(image.caption.isEmpty, "\(card.id): image \(image.path) needs a caption")
+                    }
+                }
                 for case let .table(header, rows) in page.blocks {
                     for row in rows {
                         XCTAssertEqual(row.count, header.count,

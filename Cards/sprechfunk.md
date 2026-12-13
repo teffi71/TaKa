@@ -110,6 +110,14 @@ Nach steigender Dringlichkeit:
 
 > Kennwörter für den 4-m-Analogfunk bzw. Digitalfunk. Im 2-m-Analogfunk gelten teils andere (z. B. Feuerwehr „Florentine“, DRK „Äskulap“). Regionale Abweichungen sind möglich.
 
+# Üben
+
+- [Sprechfunk-Übungsgenerator](https://sprechfunk-uebung.de/) – Sprechfunkübungen für BOS-Einheiten erstellen, mit Vordrucken zum Ausdrucken. Ohne Anmeldung.
+- [THW Tools](https://thw-tools.de/) – unter anderem ein Sprechfunk-Quiz.
+- [Nachrichtenvordruck](https://nachrichtenvordruck.app/) – BOS-Nachrichtenvordruck am Bildschirm ausfüllen.
+
+> Die Links brauchen eine Internetverbindung. Es sind Angebote Dritter.
+
 # Quellen
 
 - THW-Leitung, Referat EA 3: *Handbuch Sprechfunk im THW*, Freigabenummer EA3-20-BA-SprFu-2-2.0, Stand Oktober 2020 – Kap. 5 (Grundregeln, Betriebsworte, Anruf, Sammelanruf, Vorrangstufen), Tab. 15 (Funkkennwörter). [ov-woerth.thw.de](https://ov-woerth.thw.de/fileadmin/user_upload/LVBY/GSTR/OWOE/Mediathek/Ausbildungsmaterial/Handbuch_Sprechfunk_im_THW.pdf)

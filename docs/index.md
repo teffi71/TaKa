@@ -4,7 +4,7 @@ title: TaKa
 
 # TaKa – Taschenkarten für BOS
 
-Taschenkarten für Einsatzkräfte auf iPhone und iPad – kostenlos, offline, Open Source.
+Taschenkarten für Einsatzkräfte auf iPhone und iPad – kostenlos, offline, quelloffen.
 
 - [Datenschutzerklärung / Privacy policy](privacy.md)
 - [Quelltext auf GitHub](https://github.com/teffi71/TaKa)

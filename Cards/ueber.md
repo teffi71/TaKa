@@ -44,6 +44,7 @@ Eigene Karten bleiben nur auf deinem Gerät. Lange auf eine eigene Karte drücke
 
 # Lizenz
 
-- App-Code: MIT-Lizenz.
-- Mitgelieferte Karten: CC BY-SA 4.0.
+- App-Code: PolyForm Noncommercial 1.0.0 – frei für nichtkommerzielle Nutzung, ausdrücklich auch für Organisationen der Gefahrenabwehr.
+- Mitgelieferte Karten: CC BY-NC-SA 4.0.
+- Taktische Zeichen: Jonas Köritz, gemeinfrei (CC0 1.0).
 - Quelltext, Kartenformat und Mitmachen: github.com/teffi71/TaKa

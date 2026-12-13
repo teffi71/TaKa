@@ -74,7 +74,9 @@ ENTHALTENE KARTEN
 • Buchstabiertafeln: BOS-Funk, ICAO/NATO mit Zahlen, DIN 5009:2022
 • Taktische Zeit (DTG): Aufbau, Monatskürzel, Zeitzonen
 • Sprechfunk: Grundregeln, Betriebsworte, Anruf, Vorrangstufen, BOS-Kennwörter
+• Taktische Zeichen: Grundzeichen, Farben, Größenordnung, THW-Beispiele
 • Stiche, Knoten, Bunde: Arbeiten mit Leinen und Sicherheitsregeln
+• Online-Werkzeuge: Links zu freien Übungs- und Formularwerkzeugen
 
 Jede Karte nennt ihre Quellen.
 
@@ -90,7 +92,7 @@ FUNKTIONEN
 DATENSCHUTZ
 Kein Konto, keine Werbung, kein Tracking, kein Internet nötig. Alles bleibt auf deinem Gerät.
 
-OPEN SOURCE
+QUELLOFFEN
 Kostenlos und quelloffen auf GitHub. Fehler gefunden oder eine Idee für eine neue Karte? Mach mit.
 
 HINWEIS
@@ -112,7 +114,9 @@ INCLUDED CARDS
 • Spelling alphabets: German BOS radio, ICAO/NATO with numbers, DIN 5009:2022
 • Tactical time (DTG): format, month abbreviations, time zones
 • Radio procedure: rules, procedure words, calls, priority levels, call words
+• Tactical symbols: basic symbols, colours, unit sizes, THW examples
 • Knots and lashings: working with lines, safety rules
+• Online tools: links to free practice and form tools
 
 Every card lists its sources.
 
@@ -128,8 +132,8 @@ FEATURES
 PRIVACY
 No account, no ads, no tracking, no internet needed. Everything stays on your device.
 
-OPEN SOURCE
-Free and open source on GitHub.
+SOURCE CODE
+Free, with the source code on GitHub.
 
 NOTE
 TaKa is not an official app of any authority or relief organisation and is independent of other apps with similar names. The cards do not replace training or regulations.

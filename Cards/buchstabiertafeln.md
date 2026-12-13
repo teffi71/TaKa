@@ -143,6 +143,13 @@ Seit Mai 2022 gilt für Wirtschaft und Verwaltung eine Tafel mit Städtenamen. D
 
 > Ch wird als „Chemnitz Hamburg“, Sch als „Salzwedel Chemnitz Hamburg“ buchstabiert.
 
+# Üben
+
+- [Funkalphabet-Trainer](https://dl9fhx.de/trainer/) – Buchstabieren mit NATO- und deutschem Alphabet üben: Sprachausgabe, Auswahl oder Diktat.
+- Oder den **Buchstabier-Helfer** unter „Werkzeuge“ in der Kartenliste nutzen: Wort eingeben, BOS oder ICAO wählen.
+
+> Die Links brauchen eine Internetverbindung. Es sind Angebote Dritter.
+
 # Quellen
 
 - THW-Leitung, Referat EA 3: *Handbuch Sprechfunk im THW*, Freigabenummer EA3-20-BA-SprFu-2-2.0, Stand Oktober 2020 – Buchstabiertafel Inland, Aussprache von Zahlen. [ov-woerth.thw.de](https://ov-woerth.thw.de/fileadmin/user_upload/LVBY/GSTR/OWOE/Mediathek/Ausbildungsmaterial/Handbuch_Sprechfunk_im_THW.pdf)
