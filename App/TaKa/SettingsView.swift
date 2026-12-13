@@ -11,10 +11,21 @@ struct SettingsView: View {
     @AppStorage(Prefs.rememberLast) private var rememberLast = true
     @AppStorage(Prefs.textScale) private var textScale = 1.0
     @AppStorage(Prefs.favorites) private var favoritesRaw = ""
+    @AppStorage(Prefs.appearance) private var appearanceRaw = Appearance.system.rawValue
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Picker("Appearance", selection: $appearanceRaw) {
+                        ForEach(Appearance.allCases, id: \.self) { appearance in
+                            Text(appearance.label).tag(appearance.rawValue)
+                        }
+                    }
+                } footer: {
+                    Text("Night mode tints everything red so your eyes stay adapted to the dark.")
+                }
+
                 Section {
                     Toggle("Show DTG clock", isOn: $showDTG)
                     Picker("Format", selection: $dtgStyleRaw) {
@@ -26,7 +37,7 @@ struct SettingsView: View {
                 } header: {
                     Text("DTG clock")
                 } footer: {
-                    Text(verbatim: "121530dec26 · 121530Adec26 · 121430Zdec26")
+                    Text("Tip: tap the clock in the card list to change the format, hold it to copy the DTG.")
                 }
 
                 Section("Reading") {

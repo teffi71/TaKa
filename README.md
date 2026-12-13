@@ -13,7 +13,8 @@ TaKa is a free, open-source iOS app for members of the THW, fire brigades and re
 - Pinch to zoom (text size for built-in cards, page zoom for PDFs)
 - Search across all pages of all cards, accent-insensitive ("ubermut" finds "Übermut")
 - Four coloured favorite tiles, each pointing to a card page
-- Live DTG clock (`121530dec26`, `121530Adec26` or `121430Zdec26`)
+- Live DTG clock (`121530dec26`, `121530Adec26` or `121430Zdec26`): tap to switch format, hold to copy
+- Light, dark and red night mode
 - Keep the screen on while reading
 - Remembers the last card and page
 - Import your own cards as PDF or image (Files app, share sheet, "Open in…")

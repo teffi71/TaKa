@@ -8,6 +8,7 @@ struct TaKaApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(library)
+                .appAppearance()
                 .onOpenURL { url in
                     // Files opened via "Open in…" / share sheet.
                     library.importFile(at: url)
@@ -26,6 +27,7 @@ enum Prefs {
     static let lastPage = "lastPage"
     static let textScale = "textScale"
     static let favorites = "favorites"
+    static let appearance = "appearance"
 }
 
 /// Where the reader should open.

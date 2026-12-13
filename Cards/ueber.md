@@ -22,7 +22,9 @@ TaKa – Taschenkarten für BOS ist ein privates Open-Source-Projekt. Es ist **k
 - **Schrift**: mit zwei Fingern zoomen.
 - **Seiten**: die Seitenzahl oben rechts öffnet das Inhaltsverzeichnis.
 - **Favoriten**: auf einer Seite den Stern antippen und einen der vier Plätze wählen.
-- **Suche**: in der Kartenliste nach unten ziehen und einen Begriff eingeben.
+- **Suche**: unten in der Kartenliste einen Begriff eingeben.
+- **DTG-Uhr**: antippen wechselt das Format (lokal, mit Zone, UTC), gedrückt halten kopiert die DTG.
+- **Darstellung**: in den Einstellungen Hell, Dunkel oder Nacht (rot) wählen. Der Nachtmodus schont die Dunkelanpassung der Augen.
 
 # Eigene Karten
 

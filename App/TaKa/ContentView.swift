@@ -48,6 +48,7 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView()
                     .environmentObject(library)
+                    .appAppearance()
             }
             .fileImporter(isPresented: $showImporter,
                           allowedContentTypes: [.pdf, .image],
@@ -72,7 +73,7 @@ struct ContentView: View {
     private var mainSections: some View {
         if showDTG {
             Section {
-                DTGClockView(style: DTGStyle(rawValue: dtgStyleRaw) ?? .local)
+                DTGClockView(styleRaw: $dtgStyleRaw)
             }
         }
 
@@ -145,9 +146,15 @@ struct ContentView: View {
     }
 }
 
-/// Live DTG clock.
+/// Live DTG clock. Tap to switch the format, hold to copy the current DTG.
 struct DTGClockView: View {
-    let style: DTGStyle
+    @Binding var styleRaw: String
+    @State private var showCopied = false
+    @State private var feedbackTrigger = 0
+
+    private var style: DTGStyle {
+        DTGStyle(rawValue: styleRaw) ?? .local
+    }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -156,13 +163,42 @@ struct DTGClockView: View {
                     .foregroundStyle(.secondary)
                 Text(verbatim: DTG.format(context.date, style: style))
                     .font(.system(.title2, design: .monospaced).weight(.semibold))
-                    .textSelection(.enabled)
+                    .contentTransition(.numericText())
                 Spacer()
-                Text(style.label)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if showCopied {
+                        Label("Copied", systemImage: "checkmark")
+                    } else {
+                        Label(style.label, systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
+            .contentShape(Rectangle())
+            .onTapGesture { nextStyle() }
+            .onLongPressGesture(minimumDuration: 0.5) { copy() }
             .accessibilityElement(children: .combine)
+            .accessibilityHint(Text("Tap to change format, hold to copy."))
+            .accessibilityAddTraits(.isButton)
+        }
+        .sensoryFeedback(.selection, trigger: styleRaw)
+        .sensoryFeedback(.success, trigger: feedbackTrigger)
+    }
+
+    private func nextStyle() {
+        let all = DTGStyle.allCases
+        let index = all.firstIndex(of: style) ?? 0
+        withAnimation { styleRaw = all[(index + 1) % all.count].rawValue }
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = DTG.format(Date(), style: style)
+        feedbackTrigger += 1
+        withAnimation { showCopied = true }
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation { showCopied = false }
         }
     }
 }
