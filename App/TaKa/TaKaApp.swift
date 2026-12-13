@@ -11,7 +11,7 @@ struct TaKaApp: App {
                 .appAppearance()
                 .onOpenURL { url in
                     // Files opened via "Open in…" / share sheet.
-                    library.importFile(at: url)
+                    library.beginImport(from: url)
                 }
         }
     }
@@ -28,6 +28,8 @@ enum Prefs {
     static let textScale = "textScale"
     static let favorites = "favorites"
     static let appearance = "appearance"
+    static let onboardingDone = "onboardingDone"
+    static let spellerTable = "spellerTable"
 }
 
 /// Where the reader should open.

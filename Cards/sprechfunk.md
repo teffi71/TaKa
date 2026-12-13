@@ -3,6 +3,8 @@ id: sprechfunk
 title: Sprechfunk
 subtitle: Grundregeln, Betriebsworte, Anruf, Vorrangstufen
 order: 30
+category: funk
+icon: antenna.radiowaves.left.and.right
 updated: 2026-12-12
 ---
 
@@ -57,7 +59,7 @@ updated: 2026-12-12
 
 Die Nachricht wird gleich im Anruf mitgegeben:
 
-> Heros Karlsruhe 21/10 von Heros Kempten 21/10 – Bergungsgruppe einsatzbereit – kommen
+> [!BEISPIEL] Heros Karlsruhe 21/10 von Heros Kempten 21/10 – Bergungsgruppe einsatzbereit – kommen
 
 ## Keine Verbindung
 
@@ -89,7 +91,7 @@ Nach steigender Dringlichkeit:
 3. Blitz
 4. Staatsnot
 
-> Im Analogfunk unterbricht „Blitz“ laufenden Sprechfunkverkehr. Im Digitalfunk BOS können normale Sprechfunkstellen ein laufendes Gespräch nicht unterbrechen.
+> [!ACHTUNG] Im Analogfunk unterbricht „Blitz“ laufenden Sprechfunkverkehr. Im Digitalfunk BOS können normale Sprechfunkstellen ein laufendes Gespräch nicht unterbrechen.
 
 # BOS-Kennwörter
 

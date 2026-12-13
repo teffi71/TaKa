@@ -1,10 +1,23 @@
 import SwiftUI
 import TaKaCore
 
+extension CardCategory {
+    var label: LocalizedStringKey {
+        switch self {
+        case .grundlagen: return "Basics"
+        case .funk: return "Radio"
+        case .technik: return "Technical"
+        case .info: return "Info"
+        case .user: return "My card"
+        }
+    }
+}
+
 /// Shows one card, page by page. Handles full screen, keep-awake,
 /// remembering the last page and saving favorites.
 struct CardReaderView: View {
     @EnvironmentObject private var library: CardLibrary
+    @Environment(\.theme) private var theme
     let card: Card
 
     @State private var page: Int
@@ -22,29 +35,56 @@ struct CardReaderView: View {
         _page = State(initialValue: min(max(startPage, 0), maxPage))
     }
 
+    private var accent: Color { theme.accent(card.category) }
+
     var body: some View {
-        content
-            .navigationTitle(card.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar)
-            .statusBarHidden(chromeHidden)
-            .persistentSystemOverlays(chromeHidden ? .hidden : .automatic)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    favoriteMenu
-                    pageMenu
+        VStack(spacing: 0) {
+            if !chromeHidden {
+                progressBar
+            }
+            content
+        }
+        .background(theme.background.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar)
+        .statusBarHidden(chromeHidden)
+        .persistentSystemOverlays(chromeHidden ? .hidden : .automatic)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                VStack(spacing: 0) {
+                    Text(card.category.label)
+                        .font(.caption2.weight(.bold))
+                        .textCase(.uppercase)
+                        .tracking(0.8)
+                        .foregroundStyle(accent)
+                    Text(card.title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(theme.text)
+                        .lineLimit(1)
                 }
+                .accessibilityElement(children: .combine)
             }
-            .onAppear {
-                UIApplication.shared.isIdleTimerDisabled = keepAwake
-                remember()
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                favoriteMenu
+                pageMenu
             }
-            .onDisappear {
-                UIApplication.shared.isIdleTimerDisabled = false
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !chromeHidden && card.pages.count > 1 {
+                bottomBar
             }
-            .onChange(of: page) {
-                remember()
-            }
+        }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = keepAwake
+            remember()
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        .onChange(of: page) {
+            remember()
+        }
+        .sensoryFeedback(.selection, trigger: page)
     }
 
     @ViewBuilder
@@ -55,8 +95,78 @@ struct CardReaderView: View {
         case .userPDF:
             if let url = library.url(for: card) {
                 PDFPagerView(url: url, page: $page, onCenterTap: toggleChrome)
+                    .modifier(NightPDFModifier(active: theme.isNight))
                     .ignoresSafeArea(edges: .bottom)
             }
+        }
+    }
+
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(theme.iconBackground(accent))
+                Capsule().fill(accent)
+                    .frame(width: geo.size.width * CGFloat(page + 1) / CGFloat(max(card.pages.count, 1)))
+                    .animation(.easeInOut(duration: 0.2), value: page)
+            }
+        }
+        .frame(height: 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 2)
+        .accessibilityHidden(true)
+    }
+
+    private var bottomBar: some View {
+        HStack {
+            Button {
+                withAnimation { page = max(page - 1, 0) }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.headline)
+                    .frame(width: 44, height: 44)
+                    .background(theme.card, in: Circle())
+            }
+            .disabled(page == 0)
+            .accessibilityLabel(Text("Previous page"))
+
+            Spacer()
+            VStack(spacing: 6) {
+                if card.pages.count <= 12 {
+                    HStack(spacing: 6) {
+                        ForEach(0..<card.pages.count, id: \.self) { index in
+                            Capsule()
+                                .fill(index == page ? accent : theme.secondaryText.opacity(0.3))
+                                .frame(width: index == page ? 20 : 7, height: 7)
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.2), value: page)
+                    .accessibilityHidden(true)
+                }
+                Text("Page \(page + 1) of \(card.pages.count)")
+                    .font(.footnote)
+                    .foregroundStyle(theme.secondaryText)
+            }
+            Spacer()
+
+            Button {
+                withAnimation { page = min(page + 1, card.pages.count - 1) }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.headline)
+                    .foregroundStyle(theme.isNight ? theme.text : .white)
+                    .frame(width: 44, height: 44)
+                    .background(theme.isNight ? theme.card : accent, in: Circle())
+            }
+            .disabled(page >= card.pages.count - 1)
+            .accessibilityLabel(Text("Next page"))
+        }
+        .foregroundStyle(theme.text)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(theme.background)
+        .overlay(alignment: .top) {
+            Rectangle().fill(theme.separator).frame(height: 0.5)
         }
     }
 
@@ -74,8 +184,7 @@ struct CardReaderView: View {
                 }
             }
         } label: {
-            Text(verbatim: "\(page + 1)/\(card.pages.count)")
-                .monospacedDigit()
+            Image(systemName: "list.bullet")
         }
         .accessibilityLabel(Text("Pages"))
     }
@@ -90,9 +199,13 @@ struct CardReaderView: View {
                 }
             }
         } label: {
-            Image(systemName: "star")
+            Image(systemName: isFavorite ? "star.fill" : "star")
         }
         .accessibilityLabel(Text("Favorites"))
+    }
+
+    private var isFavorite: Bool {
+        FavoriteSlots.decode(favoritesRaw).contains { $0?.cardID == card.id && $0?.page == page }
     }
 
     private func toggleChrome() {
@@ -127,7 +240,7 @@ struct MarkdownPagerView: View {
             TabView(selection: $page) {
                 ForEach(card.pages, id: \.index) { p in
                     ScrollView {
-                        PageContentView(page: p, scale: textScale)
+                        PageContentView(page: p, category: card.category, scale: textScale)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 16)
                             .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)

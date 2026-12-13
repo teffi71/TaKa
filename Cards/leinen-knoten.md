@@ -3,6 +3,8 @@ id: leinen-knoten
 title: Stiche, Knoten, Bunde
 subtitle: Arbeiten mit Leinen (THW-Grundausbildung)
 order: 40
+category: technik
+icon: lasso
 updated: 2026-12-12
 ---
 
@@ -41,7 +43,7 @@ updated: 2026-12-12
 | Zweibockbund | Last heben, senken, versetzen; Spreizwinkel 30–45°, nie über 45° |
 | Dreibockbund | drei Rundhölzer zum Dreibock |
 
-> Bunde grundsätzlich entgegen der Lastrichtung binden, in der Regel von unten nach oben und von innen nach außen. Die Last nie am Bund anschlagen.
+> [!ACHTUNG] Bunde grundsätzlich entgegen der Lastrichtung binden, in der Regel von unten nach oben und von innen nach außen. Die Last nie am Bund anschlagen.
 
 # Sicherheit
 

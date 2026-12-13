@@ -8,6 +8,15 @@ public enum CardSource: Hashable, Sendable {
     case userPDF(fileName: String)
 }
 
+/// Groups cards in the list and picks their colour.
+public enum CardCategory: String, CaseIterable, Sendable {
+    case grundlagen
+    case funk
+    case technik
+    case info
+    case user
+}
+
 /// One pocket card ("Taschenkarte") with one or more pages.
 public struct Card: Identifiable, Hashable, Sendable {
     public let id: String
@@ -17,6 +26,9 @@ public struct Card: Identifiable, Hashable, Sendable {
     public var order: Int
     /// Free-text "last updated" value from the card's front matter.
     public var updated: String?
+    public var category: CardCategory
+    /// SF Symbol name for the card's icon.
+    public var icon: String?
     public var source: CardSource
     public var pages: [CardPage]
 
@@ -25,6 +37,8 @@ public struct Card: Identifiable, Hashable, Sendable {
                 subtitle: String? = nil,
                 order: Int = 500,
                 updated: String? = nil,
+                category: CardCategory = .grundlagen,
+                icon: String? = nil,
                 source: CardSource = .builtIn,
                 pages: [CardPage]) {
         self.id = id
@@ -32,6 +46,8 @@ public struct Card: Identifiable, Hashable, Sendable {
         self.subtitle = subtitle
         self.order = order
         self.updated = updated
+        self.category = category
+        self.icon = icon
         self.source = source
         self.pages = pages
     }
@@ -52,6 +68,16 @@ public struct CardPage: Hashable, Sendable {
     }
 }
 
+/// Kind of a highlighted note (`>` in Markdown).
+public enum NoteKind: String, Sendable {
+    /// `> text` or `> [!MERKE] text`: shown as a blue "Merke" box.
+    case info
+    /// `> [!ACHTUNG] text`: shown as a red "Achtung" box.
+    case warning
+    /// `> [!BEISPIEL] text`: shown as a neutral "Beispiel" box, e.g. a radio call.
+    case example
+}
+
 /// The small subset of Markdown that cards may use.
 /// Inline formatting (bold, italic, links) stays inside the strings and is
 /// rendered by the app.
@@ -61,5 +87,5 @@ public enum Block: Hashable, Sendable {
     case bullets([String])
     case numbered([String])
     case table(header: [String], rows: [[String]])
-    case note(String)
+    case note(kind: NoteKind, text: String)
 }

@@ -3,6 +3,8 @@ id: dtg
 title: Taktische Zeit (DTG)
 subtitle: Datum-Zeit-Gruppe lesen und schreiben
 order: 20
+category: grundlagen
+icon: clock
 updated: 2026-12-12
 ---
 
@@ -41,7 +43,7 @@ Beispiel: **121530dec26** = 12. Dezember 2026, 15:30 Uhr.
 | November | nov |
 | Dezember | dec |
 
-> Die Kürzel sind englisch: **may**, **oct** und **dec**, nicht „mai“, „okt“, „dez“.
+> [!ACHTUNG] Die Kürzel sind englisch: **may**, **oct** und **dec**, nicht „mai“, „okt“, „dez“.
 
 # Mit Zeitzone
 

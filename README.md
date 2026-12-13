@@ -18,6 +18,10 @@ TaKa is a free, open-source iOS app for members of the THW, fire brigades and re
 - Keep the screen on while reading
 - Remembers the last card and page
 - Import your own cards as PDF or image (Files app, share sheet, "Open in…")
+- Import editor for print sheets: pick a grid (e.g. 4 × 2) or draw frames, tap the areas in reading order; each area becomes one sharp, searchable page
+- Rename, re-crop or delete your own cards with a long press
+- Tools: spelling helper (BOS or ICAO) and DTG calculator (date ↔ DTG)
+- Cards grouped by category with colours and icons; callout boxes for notes, cautions and examples
 - Fully offline, no account, no tracking, no network access
 
 ## Built-in cards
@@ -78,6 +82,8 @@ id: beispiel
 title: Beispielkarte
 subtitle: One line shown in the list
 order: 50
+category: grundlagen
+icon: book
 updated: 2026-12-12
 ---
 
@@ -102,6 +108,8 @@ Every line starting with "# " starts a new page.
 ```
 
 Supported: `##`/`###` headings, paragraphs, bullet and numbered lists, tables, `>` notes, and inline **bold**, *italic* and [links](https://example.org).
+
+Front matter also takes `category` (`grundlagen`, `funk`, `technik`, `info`) and `icon` (an SF Symbol name). Notes start with a marker to pick their box: `> [!MERKE]` (default), `> [!ACHTUNG]` or `> [!BEISPIEL]`.
 
 Rules for content:
 

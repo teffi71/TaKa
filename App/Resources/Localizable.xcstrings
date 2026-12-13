@@ -450,6 +450,846 @@
           }
         }
       }
+    },
+    "Add card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte hinzufügen"
+          }
+        }
+      }
+    },
+    "Add your own cards as PDF or image.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Karten als PDF oder Bild hinzufügen."
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
+        }
+      }
+    },
+    "Area not selected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feld nicht gewählt"
+          }
+        }
+      }
+    },
+    "Area selected as page %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feld gewählt als Seite %lld"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        }
+      }
+    },
+    "Basics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grundlagen"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Card name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name der Karte"
+          }
+        }
+      }
+    },
+    "Caution": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achtung"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu wählen"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieren"
+          }
+        }
+      }
+    },
+    "DTG calculator": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DTG-Rechner"
+          }
+        }
+      }
+    },
+    "DTG → plain words": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DTG → Klartext"
+          }
+        }
+      }
+    },
+    "Date and time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum und Uhrzeit"
+          }
+        }
+      }
+    },
+    "Date → DTG": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum → DTG"
+          }
+        }
+      }
+    },
+    "Date ↔ DTG": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum ↔ DTG"
+          }
+        }
+      }
+    },
+    "Day, hour or minute is out of range.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag, Stunde oder Minute ist ungültig."
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        }
+      }
+    },
+    "Delete card?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte löschen?"
+          }
+        }
+      }
+    },
+    "Domestic (BOS)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inland (BOS)"
+          }
+        }
+      }
+    },
+    "Draw a frame around each area, in the order you want to read them. Tap a frame to remove it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh mit dem Finger einen Rahmen um jedes Feld, in der Reihenfolge, in der du sie lesen willst. Rahmen antippen entfernt ihn."
+          }
+        }
+      }
+    },
+    "Enter a DTG with 6, 11 or 12 characters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DTG mit 6, 11 oder 12 Zeichen eingeben."
+          }
+        }
+      }
+    },
+    "Example": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel"
+          }
+        }
+      }
+    },
+    "Favorites and your own cards": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriten und eigene Karten"
+          }
+        }
+      }
+    },
+    "Format not recognised. Example: 121530dec26": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format nicht erkannt. Beispiel: 121530dec26"
+          }
+        }
+      }
+    },
+    "Free": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frei"
+          }
+        }
+      }
+    },
+    "Grid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raster"
+          }
+        }
+      }
+    },
+    "How is the page divided?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie ist die Seite aufgeteilt?"
+          }
+        }
+      }
+    },
+    "ICAO/NATO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ICAO/NATO"
+          }
+        }
+      }
+    },
+    "In the next step, draw a frame around each area with your finger.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im nächsten Schritt ziehst du mit dem Finger einen Rahmen um jedes Feld."
+          }
+        }
+      }
+    },
+    "Info": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        }
+      }
+    },
+    "Last read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gelesen"
+          }
+        }
+      }
+    },
+    "Let's go": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht's"
+          }
+        }
+      }
+    },
+    "My card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Karte"
+          }
+        }
+      }
+    },
+    "My card · %lld pages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Karte · %lld Seiten"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
+    "Next page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Seite"
+          }
+        }
+      }
+    },
+    "Next: select areas": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter: Felder wählen"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merke"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite %lld von %lld"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld · %lld selected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite %lld von %lld · %lld gewählt"
+          }
+        }
+      }
+    },
+    "Pocket cards, always with you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taschenkarten, immer dabei"
+          }
+        }
+      }
+    },
+    "Preview · page %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau · Seite %lld von %lld"
+          }
+        }
+      }
+    },
+    "Previous page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorherige Seite"
+          }
+        }
+      }
+    },
+    "Radio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funk"
+          }
+        }
+      }
+    },
+    "Radio & technical": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funk & Technik"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
+        }
+      }
+    },
+    "Rename card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte umbenennen"
+          }
+        }
+      }
+    },
+    "Result: %lld pages · sharp when zoomed · searchable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis: %lld Seiten · scharf beim Zoomen · durchsuchbar"
+          }
+        }
+      }
+    },
+    "Rotate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drehen"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern"
+          }
+        }
+      }
+    },
+    "Select areas": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felder wählen"
+          }
+        }
+      }
+    },
+    "Select areas again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felder neu wählen"
+          }
+        }
+      }
+    },
+    "Select at least one area.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte mindestens ein Feld wählen."
+          }
+        }
+      }
+    },
+    "Short form: month and year assumed to be the current ones.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzform: aktueller Monat und aktuelles Jahr angenommen."
+          }
+        }
+      }
+    },
+    "Show introduction again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einführung erneut zeigen"
+          }
+        }
+      }
+    },
+    "Spell a word, BOS or ICAO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wort buchstabieren, BOS oder ICAO"
+          }
+        }
+      }
+    },
+    "Spelling alphabets, tactical time, radio procedure and knots – offline on your phone. Every card names its sources.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buchstabiertafeln, taktische Zeit, Sprechfunk und Knoten – offline auf dem Handy. Jede Karte nennt ihre Quellen."
+          }
+        }
+      }
+    },
+    "Spelling helper": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buchstabier-Helfer"
+          }
+        }
+      }
+    },
+    "Spelling table": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buchstabiertafel"
+          }
+        }
+      }
+    },
+    "Step %lld of 2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %lld von 2"
+          }
+        }
+      }
+    },
+    "Suggested from the file name. You can rename it later with a long press.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem Dateinamen vorgeschlagen. Später per langem Drücken umbenennbar."
+          }
+        }
+      }
+    },
+    "Tactical time · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taktische Zeit · %@"
+          }
+        }
+      }
+    },
+    "Tap the areas in the order you want to read them. Leave out duplicates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe die Felder in der Reihenfolge an, in der du sie lesen willst. Doppelte Felder einfach weglassen."
+          }
+        }
+      }
+    },
+    "Tap the left or right edge or swipe. Tap the middle for full screen. Pinch to change the text size.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rand links oder rechts antippen oder wischen. Mitte antippen für Vollbild. Mit zwei Fingern die Schrift zoomen."
+          }
+        }
+      }
+    },
+    "Tap the star on a page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stern auf einer Seite antippen"
+          }
+        }
+      }
+    },
+    "Tap the star to keep a page at the top. Use + to add PDFs, such as THW pocket cards, and split them into single cards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Stern legst du Seiten oben ab. Mit + fügst du PDFs hinzu, z. B. THW-Taschenkarten, und teilst sie in einzelne Karten."
+          }
+        }
+      }
+    },
+    "Tap: change format · Hold: copy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen: Format wechseln · Halten: kopieren"
+          }
+        }
+      }
+    },
+    "Technical": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technik"
+          }
+        }
+      }
+    },
+    "The blue lines show where the page will be cut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die blauen Linien zeigen, wo geschnitten wird."
+          }
+        }
+      }
+    },
+    "This date does not exist.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Datum gibt es nicht."
+          }
+        }
+      }
+    },
+    "To read out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Durchsprechen"
+          }
+        }
+      }
+    },
+    "Tools": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werkzeuge"
+          }
+        }
+      }
+    },
+    "Turning pages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blättern"
+          }
+        }
+      }
+    },
+    "Type a word. Each letter appears with its spelling word.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib ein Wort ein. Jeder Buchstabe erscheint mit seinem Buchstabierwort."
+          }
+        }
+      }
+    },
+    "Unknown month. Use English abbreviations: jan … dec.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannter Monat. Englische Kürzel verwenden: jan … dec."
+          }
+        }
+      }
+    },
+    "Whole": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganz"
+          }
+        }
+      }
+    },
+    "Without a zone letter the DTG is read as local time of this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Zonenbuchstaben gilt die DTG als Ortszeit dieses Geräts."
+          }
+        }
+      }
+    },
+    "Word or name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wort oder Name"
+          }
+        }
+      }
+    },
+    "e.g. 121530Adec26": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z. B. 121530Adec26"
+          }
+        }
+      }
+    },
+    "e.g. Hildesheim": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z. B. Hildesheim"
+          }
+        }
+      }
+    },
+    "Zone %@: UTC%@ · shown in your local time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone %@: UTC%@ · angezeigt in deiner Ortszeit"
+          }
+        }
+      }
+    },
+    "“%@” will be removed from this device. This cannot be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wird von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

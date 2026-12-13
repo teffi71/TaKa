@@ -12,6 +12,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.textScale) private var textScale = 1.0
     @AppStorage(Prefs.favorites) private var favoritesRaw = ""
     @AppStorage(Prefs.appearance) private var appearanceRaw = Appearance.system.rawValue
+    @AppStorage(Prefs.onboardingDone) private var onboardingDone = false
+    @Environment(\.theme) private var theme
 
     var body: some View {
         NavigationStack {
@@ -62,6 +64,10 @@ struct SettingsView: View {
 
                 Section("About") {
                     LabeledContent("Version", value: appVersion)
+                    Button("Show introduction again") {
+                        dismiss()
+                        onboardingDone = false
+                    }
                     if let url = URL(string: "https://github.com/teffi71/TaKa") {
                         Link("Source code on GitHub", destination: url)
                     }
@@ -70,6 +76,8 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .scrollContentBackground(theme.isNight ? .hidden : .automatic)
+            .background(theme.isNight ? Color.black : Color.clear)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,11 +91,12 @@ struct SettingsView: View {
     private func favoriteRow(_ slot: Int) -> some View {
         let slots = FavoriteSlots.decode(favoritesRaw)
         let fav = slots[slot]
+        let favCard = fav.flatMap { library.card(withID: $0.cardID) }
         return HStack {
             Circle()
-                .fill(FavoriteSlots.colors[slot])
+                .fill(favCard.map { theme.accent($0.category) } ?? Color.secondary.opacity(0.3))
                 .frame(width: 12, height: 12)
-            if let fav, let card = library.card(withID: fav.cardID) {
+            if let fav, let card = favCard {
                 let pageTitle = card.pages.indices.contains(fav.page) ? card.pages[fav.page].title : ""
                 Text(verbatim: "\(card.title) – \(pageTitle)")
                     .lineLimit(1)

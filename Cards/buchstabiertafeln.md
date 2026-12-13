@@ -3,6 +3,8 @@ id: buchstabiertafeln
 title: Buchstabiertafeln
 subtitle: BOS-Funk, ICAO/NATO, Zahlen, DIN 5009:2022
 order: 10
+category: grundlagen
+icon: textformat
 updated: 2026-12-12
 ---
 

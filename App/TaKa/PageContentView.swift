@@ -3,36 +3,43 @@ import TaKaCore
 
 /// Renders one Markdown page. `scale` multiplies all font sizes.
 struct PageContentView: View {
+    @Environment(\.theme) private var theme
     let page: CardPage
+    let category: CardCategory
     let scale: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12 * scale) {
+        VStack(alignment: .leading, spacing: 14 * scale) {
             Text(page.title)
-                .font(.system(size: 26 * scale, weight: .bold))
+                .font(.system(size: 26 * scale, weight: .heavy))
+                .foregroundStyle(theme.text)
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(page.blocks.enumerated()), id: \.offset) { _, block in
-                BlockView(block: block, scale: scale)
+                BlockView(block: block, category: category, scale: scale)
             }
         }
     }
 }
 
 struct BlockView: View {
+    @Environment(\.theme) private var theme
     let block: Block
+    let category: CardCategory
     let scale: Double
 
     var body: some View {
         switch block {
         case .heading(let level, let text):
             inlineText(text)
-                .font(.system(size: (level == 2 ? 20 : 17) * scale, weight: .semibold))
+                .font(.system(size: (level == 2 ? 20 : 17) * scale, weight: .bold))
+                .foregroundStyle(level == 2 ? theme.accent(category) : theme.text)
                 .padding(.top, 4 * scale)
                 .accessibilityAddTraits(.isHeader)
 
         case .paragraph(let text):
             inlineText(text)
                 .font(.system(size: 17 * scale))
+                .foregroundStyle(theme.text)
                 .fixedSize(horizontal: false, vertical: true)
 
         case .bullets(let items):
@@ -44,28 +51,21 @@ struct BlockView: View {
         case .table(let header, let rows):
             TableBlockView(header: header, rows: rows, scale: scale)
 
-        case .note(let text):
-            inlineText(text)
-                .font(.system(size: 16 * scale))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(10 * scale)
-                .padding(.leading, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.orange.opacity(0.12))
-                .overlay(alignment: .leading) {
-                    Rectangle().fill(Color.orange).frame(width: 4)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+        case .note(let kind, let text):
+            CalloutView(kind: kind, text: text, scale: scale)
         }
     }
 
     private func listView(_ items: [String], marker: @escaping (Int) -> String) -> some View {
-        VStack(alignment: .leading, spacing: 6 * scale) {
+        VStack(alignment: .leading, spacing: 8 * scale) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: marker(index))
                         .monospacedDigit()
+                        .foregroundStyle(theme.accent(category))
+                        .fontWeight(.bold)
                     inlineText(item)
+                        .foregroundStyle(theme.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -74,7 +74,70 @@ struct BlockView: View {
     }
 }
 
+/// "Merke", "Achtung" and "Beispiel" boxes.
+struct CalloutView: View {
+    @Environment(\.theme) private var theme
+    let kind: NoteKind
+    let text: String
+    let scale: Double
+
+    private var icon: String {
+        switch kind {
+        case .info: return "info.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .example: return "quote.bubble.fill"
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        switch kind {
+        case .info: return "Note"
+        case .warning: return "Caution"
+        case .example: return "Example"
+        }
+    }
+
+    private var background: Color {
+        switch kind {
+        case .info: return theme.infoBackground
+        case .warning: return theme.warningBackground
+        case .example: return theme.exampleBackground
+        }
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .info: return theme.infoText
+        case .warning: return theme.warningText
+        case .example: return theme.exampleText
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: icon)
+                .foregroundStyle(foreground)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 15 * scale, weight: .bold))
+                    .foregroundStyle(foreground)
+                inlineText(text)
+                    .font(.system(size: 16 * scale, design: kind == .example ? .monospaced : .default))
+                    .foregroundStyle(theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 16 * scale))
+        .padding(12 * scale)
+        .background(background, in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Table with header row and alternating row shading.
 struct TableBlockView: View {
+    @Environment(\.theme) private var theme
     let header: [String]
     let rows: [[String]]
     let scale: Double
@@ -84,28 +147,38 @@ struct TableBlockView: View {
     }
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 12 * scale, verticalSpacing: 6 * scale) {
+        Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
             if !header.isEmpty {
                 GridRow {
                     ForEach(0..<columnCount, id: \.self) { column in
                         inlineText(cell(header, column))
-                            .bold()
-                            .fixedSize(horizontal: false, vertical: true)
+                            .font(.system(size: 13 * scale, weight: .bold))
+                            .textCase(.uppercase)
+                            .foregroundStyle(theme.secondaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10 * scale)
+                            .padding(.vertical, 8 * scale)
+                            .background(theme.tableHeader)
                     }
                 }
-                Divider()
             }
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
                 GridRow {
                     ForEach(0..<columnCount, id: \.self) { column in
                         inlineText(cell(row, column))
+                            .font(.system(size: 16 * scale, weight: column == 0 ? .semibold : .regular))
+                            .foregroundStyle(theme.text)
                             .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10 * scale)
+                            .padding(.vertical, 8 * scale)
+                            .background(rowIndex % 2 == 1 ? theme.tableStripe : Color.clear)
                     }
                 }
             }
         }
-        .font(.system(size: 16 * scale))
-        .padding(.vertical, 4)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.tableBorder, lineWidth: 1))
     }
 
     private func cell(_ row: [String], _ column: Int) -> String {

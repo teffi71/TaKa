@@ -1,0 +1,429 @@
+import SwiftUI
+import PDFKit
+
+/// Two-step editor for imported PDFs: name and grid, then pick the areas
+/// in reading order. Each area becomes one page of the card.
+struct ImportEditorView: View {
+    @EnvironmentObject private var library: CardLibrary
+    @Environment(\.theme) private var theme
+
+    let session: ImportSession
+
+    @State private var title: String
+    @State private var grid: GridChoice
+    @State private var items: [CropItem]
+    @State private var step: Int
+    @State private var pageIndex = 0
+    @State private var lastTouched: Int?
+    @State private var dragRect: CGRect?
+    @State private var document: PDFDocument?
+    @State private var thumbnails: [Int: UIImage] = [:]
+    @State private var working = false
+
+    private let selectionBlue = Color(hex: 0x2B5CD6)
+
+    init(session: ImportSession) {
+        self.session = session
+        _title = State(initialValue: session.title)
+        _grid = State(initialValue: session.layout?.grid ?? .fourByTwo)
+        _items = State(initialValue: session.layout?.items ?? [])
+        _step = State(initialValue: session.layout == nil ? 1 : 2)
+    }
+
+    private var pageCount: Int { document?.pageCount ?? 0 }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if step == 1 {
+                        stepOne
+                    } else {
+                        stepTwo
+                    }
+                }
+                .padding(16)
+            }
+            .background(theme.background)
+            .navigationTitle(step == 1 ? Text("Add card") : Text("Select areas"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    if step == 2 && session.layout == nil {
+                        Button("Back") { step = 1 }
+                    } else {
+                        Button("Cancel") { library.cancelImport(session) }
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    Text(verbatim: "\(step)/2")
+                        .font(.subheadline)
+                        .foregroundStyle(theme.secondaryText)
+                        .accessibilityLabel(Text("Step \(step) of 2"))
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                primaryButton
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(theme.background)
+            }
+        }
+        .task {
+            if document == nil {
+                document = PDFDocument(url: session.originalURL)
+            }
+        }
+        .interactiveDismissDisabled()
+    }
+
+    // MARK: Step 1: name and grid
+
+    private var stepOne: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Card name")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.secondaryText)
+                TextField("Card name", text: $title)
+                    .font(.headline)
+                    .padding(.horizontal, 14)
+                    .frame(height: 50)
+                    .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(selectionBlue, lineWidth: 1.5))
+                Text("Suggested from the file name. You can rename it later with a long press.")
+                    .font(.caption)
+                    .foregroundStyle(theme.secondaryText)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("How is the page divided?")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.secondaryText)
+                Picker("Grid", selection: $grid) {
+                    ForEach(GridChoice.allCases) { choice in
+                        Text(verbatim: choice.label).tag(choice)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: grid) { items = [] }
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Preview · page \(pageIndex + 1) of \(max(pageCount, 1))")
+                        .font(.footnote.weight(.semibold))
+                    Spacer()
+                    pageStepper
+                }
+                .foregroundStyle(theme.secondaryText)
+                pagePreview(interactive: false)
+                (grid == .free
+                     ? Text("In the next step, draw a frame around each area with your finger.")
+                     : Text("The blue lines show where the page will be cut."))
+                    .font(.subheadline)
+                    .foregroundStyle(theme.secondaryText)
+            }
+            .padding(14)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
+        }
+    }
+
+    // MARK: Step 2: select areas
+
+    private var stepTwo: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            (grid == .free
+                 ? Text("Draw a frame around each area, in the order you want to read them. Tap a frame to remove it.")
+                 : Text("Tap the areas in the order you want to read them. Leave out duplicates."))
+                .font(.subheadline)
+                .foregroundStyle(theme.isNight ? theme.text : theme.infoText)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(theme.infoBackground, in: RoundedRectangle(cornerRadius: 14))
+
+            if pageCount > 1 {
+                HStack {
+                    Text("Page \(pageIndex + 1) of \(pageCount) · \(selectedCount(on: pageIndex)) selected")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(theme.secondaryText)
+                    Spacer()
+                    pageStepper
+                }
+            }
+
+            pagePreview(interactive: true)
+                .padding(12)
+                .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
+
+            HStack(spacing: 8) {
+                toolButton("Rotate", systemImage: "rotate.right") { rotateLast() }
+                    .disabled(lastTouched == nil)
+                if grid != .free {
+                    toolButton("All", systemImage: "checkmark.circle") { selectAll() }
+                }
+                toolButton("Clear", systemImage: "trash") {
+                    items = []
+                    lastTouched = nil
+                }
+                .disabled(items.isEmpty)
+            }
+
+            Text("Result: \(items.count) pages · sharp when zoomed · searchable")
+                .font(.subheadline)
+                .foregroundStyle(theme.secondaryText)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func toolButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(theme.text)
+    }
+
+    private var pageStepper: some View {
+        HStack(spacing: 4) {
+            Button {
+                pageIndex = max(pageIndex - 1, 0)
+            } label: {
+                Image(systemName: "chevron.left").frame(width: 36, height: 36)
+            }
+            .disabled(pageIndex == 0)
+            .accessibilityLabel(Text("Previous page"))
+            Button {
+                pageIndex = min(pageIndex + 1, max(pageCount - 1, 0))
+            } label: {
+                Image(systemName: "chevron.right").frame(width: 36, height: 36)
+            }
+            .disabled(pageIndex >= pageCount - 1)
+            .accessibilityLabel(Text("Next page"))
+        }
+    }
+
+    private var primaryButton: some View {
+        Button {
+            if step == 1 && grid != .whole {
+                step = 2
+            } else {
+                finish()
+            }
+        } label: {
+            HStack {
+                if working { ProgressView().tint(.white) }
+                (step == 1 && grid != .whole ? Text("Next: select areas") : Text("Done"))
+                    .font(.headline)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(canContinue ? selectionBlue : Color.gray, in: Capsule())
+            .foregroundStyle(.white)
+        }
+        .disabled(!canContinue || working)
+    }
+
+    private var canContinue: Bool {
+        guard pageCount > 0 else { return false }
+        if step == 1 { return true }
+        return !items.isEmpty
+    }
+
+    // MARK: Page preview with cells
+
+    @ViewBuilder
+    private func pagePreview(interactive: Bool) -> some View {
+        if let image = thumbnail(pageIndex) {
+            Image(uiImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .modifier(NightPDFModifier(active: theme.isNight))
+                .overlay {
+                    GeometryReader { geo in
+                        cellsOverlay(size: geo.size, interactive: interactive)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 200)
+        }
+    }
+
+    @ViewBuilder
+    private func cellsOverlay(size: CGSize, interactive: Bool) -> some View {
+        let page = pageIndex
+        ZStack(alignment: .topLeading) {
+            if grid == .free {
+                if interactive {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(drawGesture(size: size))
+                }
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    if item.page == page {
+                        cellView(rect: item.rect, size: size, number: index + 1, rotation: item.rotation, selected: true, dimmed: false)
+                            .onTapGesture {
+                                guard interactive else { return }
+                                items.remove(at: index)
+                                lastTouched = nil
+                            }
+                    }
+                }
+                if let drag = dragRect {
+                    Rectangle()
+                        .stroke(selectionBlue, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                        .frame(width: drag.width * size.width, height: drag.height * size.height)
+                        .offset(x: drag.minX * size.width, y: drag.minY * size.height)
+                }
+            } else {
+                ForEach(Array(grid.cells.enumerated()), id: \.offset) { _, cell in
+                    let index = items.firstIndex { $0.matches(page: page, rect: cell) }
+                    cellView(rect: cell,
+                             size: size,
+                             number: index.map { $0 + 1 },
+                             rotation: index.map { items[$0].rotation } ?? 0,
+                             selected: index != nil,
+                             dimmed: interactive && index == nil && !items.isEmpty)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            guard interactive else { return }
+                            toggle(page: page, cell: cell)
+                        }
+                        .accessibilityElement()
+                        .accessibilityLabel(index.map { Text("Area selected as page \($0 + 1)") } ?? Text("Area not selected"))
+                        .accessibilityAddTraits(.isButton)
+                }
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    private func cellView(rect: CGRect, size: CGSize, number: Int?, rotation: Int, selected: Bool, dimmed: Bool) -> some View {
+        ZStack {
+            Rectangle()
+                .fill(dimmed ? Color.black.opacity(0.35) : Color.clear)
+            Rectangle()
+                .stroke(selectionBlue, style: StrokeStyle(lineWidth: selected ? 3 : 1.5, dash: selected ? [] : [6, 4]))
+            if let number {
+                HStack(spacing: 2) {
+                    Text(verbatim: "\(number)")
+                    if rotation != 0 {
+                        Image(systemName: "rotate.right")
+                            .font(.caption2)
+                    }
+                }
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .frame(minWidth: 34, minHeight: 34)
+                .background(selectionBlue, in: Capsule())
+                .overlay(Capsule().stroke(.white, lineWidth: 2))
+            }
+        }
+        .frame(width: rect.width * size.width, height: rect.height * size.height)
+        .offset(x: rect.minX * size.width, y: rect.minY * size.height)
+    }
+
+    private func drawGesture(size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { value in
+                dragRect = normalizedRect(from: value.startLocation, to: value.location, in: size)
+            }
+            .onEnded { value in
+                let rect = normalizedRect(from: value.startLocation, to: value.location, in: size)
+                dragRect = nil
+                guard rect.width > 0.03, rect.height > 0.03 else { return }
+                items.append(CropItem(page: pageIndex, rect: rect))
+                lastTouched = items.count - 1
+            }
+    }
+
+    private func normalizedRect(from a: CGPoint, to b: CGPoint, in size: CGSize) -> CGRect {
+        guard size.width > 0, size.height > 0 else { return .zero }
+        let x0 = min(max(min(a.x, b.x) / size.width, 0), 1)
+        let y0 = min(max(min(a.y, b.y) / size.height, 0), 1)
+        let x1 = min(max(max(a.x, b.x) / size.width, 0), 1)
+        let y1 = min(max(max(a.y, b.y) / size.height, 0), 1)
+        return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+    }
+
+    // MARK: Actions
+
+    private func toggle(page: Int, cell: CGRect) {
+        if let index = items.firstIndex(where: { $0.matches(page: page, rect: cell) }) {
+            items.remove(at: index)
+            lastTouched = nil
+        } else {
+            items.append(CropItem(page: page, rect: cell))
+            lastTouched = items.count - 1
+        }
+    }
+
+    private func selectAll() {
+        var all: [CropItem] = []
+        for page in 0..<pageCount {
+            for cell in grid.cells {
+                all.append(CropItem(page: page, rect: cell))
+            }
+        }
+        items = all
+        lastTouched = nil
+    }
+
+    private func rotateLast() {
+        guard let index = lastTouched, items.indices.contains(index) else { return }
+        items[index].rotation = (items[index].rotation + 90) % 360
+    }
+
+    private func selectedCount(on page: Int) -> Int {
+        items.filter { $0.page == page }.count
+    }
+
+    private func finish() {
+        working = true
+        let layout: CropLayout
+        if grid == .whole {
+            layout = CropLayout(grid: .whole,
+                                items: (0..<pageCount).map { CropItem(page: $0, rect: CGRect(x: 0, y: 0, width: 1, height: 1)) })
+        } else {
+            layout = CropLayout(grid: grid, items: items)
+        }
+        library.finishImport(session, title: title, layout: layout)
+        working = false
+    }
+
+    private func thumbnail(_ index: Int) -> UIImage? {
+        if let cached = thumbnails[index] { return cached }
+        guard let page = document?.page(at: index) else { return nil }
+        let image = PDFCropper.thumbnail(of: page)
+        DispatchQueue.main.async { thumbnails[index] = image }
+        return image
+    }
+}
+
+/// Night mode for PDF content: grey, inverted (white paper becomes black),
+/// then tinted red by the app-wide night overlay.
+struct NightPDFModifier: ViewModifier {
+    let active: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if active {
+            content
+                .grayscale(1)
+                .colorInvert()
+                .brightness(-0.1)
+        } else {
+            content
+        }
+    }
+}

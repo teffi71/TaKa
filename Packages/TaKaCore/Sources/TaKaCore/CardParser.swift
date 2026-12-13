@@ -63,12 +63,16 @@ public enum CardParser {
 
         let subtitle = meta["subtitle"].flatMap { $0.isEmpty ? nil : $0 }
         let order = Int(meta["order"] ?? "") ?? 500
+        let category = CardCategory(rawValue: (meta["category"] ?? "").lowercased()) ?? .grundlagen
+        let icon = meta["icon"].flatMap { $0.isEmpty ? nil : $0 }
 
         return Card(id: id,
                     title: title,
                     subtitle: subtitle,
                     order: order,
                     updated: meta["updated"],
+                    category: category,
+                    icon: icon,
                     source: .builtIn,
                     pages: pages)
     }
@@ -148,7 +152,7 @@ public enum CardParser {
                     if !part.isEmpty { parts.append(part) }
                     i += 1
                 }
-                blocks.append(.note(parts.joined(separator: " ")))
+                blocks.append(noteBlock(parts.joined(separator: " ")))
                 continue
             }
 
@@ -196,6 +200,16 @@ public enum CardParser {
         return blocks
     }
 
+    /// `[!ACHTUNG]` or `[!WARNUNG]` at the start makes a warning, `[!MERKE]` or nothing an info note.
+    static func noteBlock(_ text: String) -> Block {
+        let markers: [(String, NoteKind)] = [("[!ACHTUNG]", .warning), ("[!WARNUNG]", .warning), ("[!MERKE]", .info), ("[!BEISPIEL]", .example)]
+        for (marker, kind) in markers where text.uppercased().hasPrefix(marker) {
+            let rest = String(text.dropFirst(marker.count)).trimmingCharacters(in: .whitespaces)
+            return .note(kind: kind, text: rest)
+        }
+        return .note(kind: .info, text: text)
+    }
+
     static func isBullet(_ line: String) -> Bool {
         line.hasPrefix("- ") || line.hasPrefix("* ")
     }
@@ -231,7 +245,7 @@ public enum PlainText {
         var parts: [String] = [title]
         for block in blocks {
             switch block {
-            case .heading(_, let text), .paragraph(let text), .note(let text):
+            case .heading(_, let text), .paragraph(let text), .note(_, let text):
                 parts.append(text)
             case .bullets(let items), .numbered(let items):
                 parts.append(contentsOf: items)

@@ -46,7 +46,7 @@ final class CardParserTests: XCTestCase {
             .bullets(["Punkt a", "Punkt b"]),
             .numbered(["Erstens", "Zweitens"]),
             .table(header: ["A", "B"], rows: [["1", "2"]]),
-            .note("Hinweis zweite Zeile")
+            .note(kind: .info, text: "Hinweis zweite Zeile")
         ])
         XCTAssertEqual(card.pages[1].index, 1)
         XCTAssertTrue(card.pages[1].plainText.contains("Text mit fett und Link."))
@@ -62,6 +62,30 @@ final class CardParserTests: XCTestCase {
         XCTAssertThrowsError(try CardParser.parse("---\nid: a\ntitle: T\n---\nkein Seitentitel")) { error in
             XCTAssertEqual(error as? CardParserError, .noPages)
         }
+    }
+
+    func testCategoryIconAndNoteKinds() throws {
+        let card = try CardParser.parse("""
+        ---
+        id: k
+        title: K
+        category: Funk
+        icon: antenna.radiowaves.left.and.right
+        ---
+        # P
+        > [!ACHTUNG] Vorsicht
+        > zweite Zeile
+        """)
+        XCTAssertEqual(card.category, .funk)
+        XCTAssertEqual(card.icon, "antenna.radiowaves.left.and.right")
+        XCTAssertEqual(card.pages[0].blocks, [.note(kind: .warning, text: "Vorsicht zweite Zeile")])
+
+        let plain = try CardParser.parse("---\nid: p\ntitle: P\n---\n# S\n> [!merke] Gut\n\n> [!ACHTUNG] Schlecht")
+        XCTAssertEqual(plain.category, .grundlagen)
+        XCTAssertEqual(plain.pages[0].blocks, [.note(kind: .info, text: "Gut"), .note(kind: .warning, text: "Schlecht")])
+
+        let example = try CardParser.parse("---\nid: e\ntitle: E\n---\n# S\n> [!BEISPIEL] Heros 1 von Heros 2 – kommen")
+        XCTAssertEqual(example.pages[0].blocks, [.note(kind: .example, text: "Heros 1 von Heros 2 – kommen")])
     }
 
     func testWindowsLineEndings() throws {
@@ -150,6 +174,63 @@ final class SearchTests: XCTestCase {
     }
 }
 
+final class SpellerTests: XCTestCase {
+
+    func testBOSWithSchAndCh() {
+        let items = Speller.spell("Schach 2", table: .bos)
+        XCTAssertEqual(items.map(\.key), ["Sch", "A", "Ch", "2"])
+        XCTAssertEqual(Speller.spoken(items), "Schule – Anton – Charlotte – zwo")
+    }
+
+    func testICAOExpandsUmlauts() {
+        let items = Speller.spell("Öl", table: .icao)
+        XCTAssertEqual(Speller.spoken(items), "Oscar – Echo – Lima")
+    }
+
+    func testUnknownCharactersKeepTheirKey() {
+        let items = Speller.spell("a/b", table: .icao)
+        XCTAssertEqual(items.map(\.key), ["A", "/", "B"])
+        XCTAssertNil(items[1].word)
+        XCTAssertEqual(Speller.spoken(items), "Alfa – / – Bravo")
+    }
+}
+
+final class DTGParseTests: XCTestCase {
+
+    func testFullForms() throws {
+        XCTAssertEqual(try DTG.parse("121530dec26"),
+                       ParsedDTG(day: 12, hour: 15, minute: 30, month: 12, year: 2026, zone: nil))
+        let zoned = try DTG.parse("121530 A DEC 26")
+        XCTAssertEqual(zoned.zone, "A")
+        XCTAssertEqual(zoned.zoneOffsetSeconds, 3600)
+        XCTAssertEqual(try DTG.parse("121430Zdec26").zoneOffsetSeconds, 0)
+    }
+
+    func testShortFormAndErrors() throws {
+        XCTAssertEqual(try DTG.parse("121530"),
+                       ParsedDTG(day: 12, hour: 15, minute: 30, month: nil, year: nil, zone: nil))
+        XCTAssertThrowsError(try DTG.parse("12153")) { XCTAssertEqual($0 as? DTGParseError, .invalidFormat) }
+        XCTAssertThrowsError(try DTG.parse("122530dec26")) { XCTAssertEqual($0 as? DTGParseError, .invalidValue) }
+        XCTAssertThrowsError(try DTG.parse("121530dez26")) { XCTAssertEqual($0 as? DTGParseError, .invalidMonth) }
+        XCTAssertThrowsError(try DTG.parse("121530Jdec26")) { XCTAssertEqual($0 as? DTGParseError, .invalidFormat) }
+        XCTAssertThrowsError(try DTG.parse("121530ßdec26"))
+    }
+
+    func testRoundTripAndDate() throws {
+        let winter = TimeZone(secondsFromGMT: 3600)!
+        let parsed = try DTG.parse("121530Adec26")
+        let date = try XCTUnwrap(DTG.date(of: parsed, localTimeZone: winter))
+        XCTAssertEqual(DTG.format(date, style: .utc, timeZone: winter), "121430Zdec26")
+        XCTAssertEqual(DTG.format(date, style: .local, timeZone: winter), "121530dec26")
+        XCTAssertNil(DTG.date(of: try DTG.parse("311200feb27")))
+        for hours in -12...12 {
+            if let letter = DTG.zoneLetter(forOffsetSeconds: hours * 3600) {
+                XCTAssertEqual(DTG.offsetSeconds(forZoneLetter: letter), hours * 3600)
+            }
+        }
+    }
+}
+
 /// Checks the cards that ship with the app.
 final class BundledCardsTests: XCTestCase {
 
@@ -173,6 +254,8 @@ final class BundledCardsTests: XCTestCase {
             let text = try String(contentsOf: file, encoding: .utf8)
             let card = try CardParser.parse(text, fallbackID: file.deletingPathExtension().lastPathComponent)
             XCTAssertTrue(ids.insert(card.id).inserted, "Duplicate card id \(card.id)")
+            XCTAssertNotNil(card.icon, "\(card.id) needs an icon")
+            XCTAssertNotEqual(card.category, .user, "\(card.id) must not use the user category")
             XCTAssertEqual(card.id, file.deletingPathExtension().lastPathComponent,
                            "Card id should match the file name: \(file.lastPathComponent)")
 

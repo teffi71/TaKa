@@ -9,7 +9,6 @@ struct Favorite: Codable, Hashable {
 /// Four favorite slots, stored as a JSON string in UserDefaults.
 enum FavoriteSlots {
     static let count = 4
-    static let colors: [Color] = [.red, .blue, .green, .orange]
 
     static func decode(_ raw: String) -> [Favorite?] {
         var slots: [Favorite?] = Array(repeating: nil, count: count)
@@ -26,36 +25,62 @@ enum FavoriteSlots {
     }
 }
 
-/// Coloured tiles above the card list.
+/// Tiles above the card list, coloured by the card's category.
 struct FavoritesGrid: View {
     @EnvironmentObject private var library: CardLibrary
+    @Environment(\.theme) private var theme
     let favorites: [Favorite?]
     let open: (Favorite) -> Void
 
+    private var entries: [(Favorite, Card)] {
+        favorites.compactMap { fav in
+            guard let fav, let card = library.card(withID: fav.cardID) else { return nil }
+            return (fav, card)
+        }
+    }
+
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-            ForEach(0..<favorites.count, id: \.self) { slot in
-                if let fav = favorites[slot], let card = library.card(withID: fav.cardID) {
-                    Button { open(fav) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(card.title)
-                                .font(.subheadline.bold())
-                                .lineLimit(1)
-                            Text(pageTitle(card, fav.page))
-                                .font(.caption)
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                        .padding(10)
-                        .background(FavoriteSlots.colors[slot].opacity(0.9),
-                                    in: RoundedRectangle(cornerRadius: 10))
-                        .foregroundStyle(.white)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                let fav = entry.0
+                let card = entry.1
+                Button { open(fav) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(card.title)
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                        Text(pageTitle(card, fav.page))
+                            .font(.caption)
+                            .lineLimit(1)
+                            .opacity(0.85)
                     }
-                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(12)
+                    .foregroundStyle(theme.tileText)
+                    .background(theme.tileBackground(card.category), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay {
+                        if theme.isNight {
+                            RoundedRectangle(cornerRadius: 16).stroke(theme.tableBorder, lineWidth: 1)
+                        }
+                    }
                 }
+                .buttonStyle(.plain)
+            }
+            if entries.count < FavoriteSlots.count {
+                HStack(spacing: 8) {
+                    Image(systemName: "star")
+                    Text("Tap the star on a page")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(12)
+                .foregroundStyle(theme.secondaryText)
+                .background(RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(theme.separator, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+                .accessibilityElement(children: .combine)
             }
         }
-        .padding(.vertical, 4)
     }
 
     private func pageTitle(_ card: Card, _ page: Int) -> String {
