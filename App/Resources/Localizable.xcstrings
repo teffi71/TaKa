@@ -92,6 +92,26 @@
         }
       }
     },
+    "As printed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie gedruckt"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "de" : {
@@ -263,6 +283,16 @@
         }
       }
     },
+    "Dimmed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedimmt"
+          }
+        }
+      }
+    },
     "Domestic (BOS)" : {
       "localizations" : {
         "de" : {
@@ -279,6 +309,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Double-sided, long edge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelseitig, lange Kante"
+          }
+        }
+      }
+    },
+    "Double-sided, short edge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelseitig, kurze Kante"
           }
         }
       }
@@ -483,6 +533,16 @@
         }
       }
     },
+    "Inverted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertiert"
+          }
+        }
+      }
+    },
     "Keep screen on while reading" : {
       "localizations" : {
         "de" : {
@@ -623,6 +683,26 @@
         }
       }
     },
+    "Night mode tints everything red so your eyes stay adapted to the dark. For your own PDFs, \"Inverted\" turns white paper black; \"Dimmed\" keeps the page as printed and works better with a lot of colour." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Nachtmodus färbt alles rot, damit deine Augen an die Dunkelheit gewöhnt bleiben. Bei eigenen PDFs macht „Invertiert“ weißes Papier schwarz; „Gedimmt“ zeigt die Seite wie gedruckt und passt besser bei viel Farbe."
+          }
+        }
+      }
+    },
+    "Night view of PDFs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachtansicht für PDFs"
+          }
+        }
+      }
+    },
     "No favorite" : {
       "localizations" : {
         "de" : {
@@ -703,6 +783,26 @@
         }
       }
     },
+    "Order" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge"
+          }
+        }
+      }
+    },
+    "Order suggested, duplicates left out. Check the numbers. Tap an area to add or remove it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge vorgeschlagen, Doppelte weggelassen. Prüfe die Nummern. Tippe ein Feld an, um es hinzuzufügen oder zu entfernen."
+          }
+        }
+      }
+    },
     "Page %lld" : {
       "localizations" : {
         "de" : {
@@ -729,6 +829,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seite %lld von %lld · %lld gewählt"
+          }
+        }
+      }
+    },
+    "Page %lld, from sheet %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite %1$lld, von Bogen %2$lld"
           }
         }
       }
@@ -799,6 +909,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lesen"
+          }
+        }
+      }
+    },
+    "Reading order" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesereihenfolge"
           }
         }
       }
@@ -1039,6 +1159,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus dem Dateinamen vorgeschlagen. Später per langem Drücken umbenennbar."
+          }
+        }
+      }
+    },
+    "Suggests the reading order and leaves out duplicate copies." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt die Lesereihenfolge vor und lässt doppelte Exemplare weg."
           }
         }
       }

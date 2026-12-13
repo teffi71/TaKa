@@ -15,8 +15,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.3.0"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "6"
     # Apple team ID used for signing. Contributors: replace with your own team ID.
     DEVELOPMENT_TEAM: 2NPD9JRLU6
     # Settings Xcode recommends

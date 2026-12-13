@@ -28,6 +28,11 @@ struct CardReaderView: View {
     @AppStorage(Prefs.lastCardID) private var lastCardID = ""
     @AppStorage(Prefs.lastPage) private var lastPage = 0
     @AppStorage(Prefs.favorites) private var favoritesRaw = ""
+    @AppStorage(Prefs.nightPDFStyle) private var nightStyleRaw = NightPDFStyle.inverted.rawValue
+
+    private var nightStyle: NightPDFStyle {
+        NightPDFStyle(rawValue: nightStyleRaw) ?? .inverted
+    }
 
     init(card: Card, startPage: Int) {
         self.card = card
@@ -94,7 +99,9 @@ struct CardReaderView: View {
             MarkdownPagerView(card: card, page: $page, onCenterTap: toggleChrome)
         case .userPDF:
             if let url = library.url(for: card) {
-                PDFPagerView(url: url, page: $page, onCenterTap: toggleChrome)
+                PDFPagerView(url: url, page: $page,
+                             nightStyle: theme.isNight ? nightStyle : nil,
+                             onCenterTap: toggleChrome)
                     .modifier(NightPDFModifier(active: theme.isNight))
                     .ignoresSafeArea(edges: .bottom)
             }
@@ -172,6 +179,17 @@ struct CardReaderView: View {
 
     private var pageMenu: some View {
         Menu {
+            if theme.isNight, case .userPDF = card.source {
+                Picker(selection: $nightStyleRaw) {
+                    ForEach(NightPDFStyle.allCases) { style in
+                        Text(style.label).tag(style.rawValue)
+                    }
+                } label: {
+                    Label("Night view of PDFs", systemImage: "moon")
+                }
+                .pickerStyle(.menu)
+                Divider()
+            }
             ForEach(card.pages, id: \.index) { p in
                 Button {
                     page = p.index

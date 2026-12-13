@@ -6,6 +6,8 @@ import PDFKit
 struct PDFPagerView: UIViewRepresentable {
     let url: URL
     @Binding var page: Int
+    /// Night style, or nil outside night mode. Decides the background around the page.
+    let nightStyle: NightPDFStyle?
     let onCenterTap: () -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -19,7 +21,7 @@ struct PDFPagerView: UIViewRepresentable {
         view.displayDirection = .horizontal
         view.usePageViewController(true, withViewOptions: nil)
         view.autoScales = true
-        view.backgroundColor = .systemBackground
+        applyBackground(to: view)
 
         if let document = view.document, document.pageCount > 0,
            let start = document.page(at: min(max(page, 0), document.pageCount - 1)) {
@@ -41,8 +43,25 @@ struct PDFPagerView: UIViewRepresentable {
         return view
     }
 
+    /// The night filter is applied on top of this view, so the background must be
+    /// chosen to end up black: white when the page gets inverted, black when it is dimmed.
+    private func applyBackground(to view: PDFView) {
+        switch nightStyle {
+        case .inverted:
+            view.backgroundColor = .white
+            view.pageShadowsEnabled = false
+        case .dimmed:
+            view.backgroundColor = .black
+            view.pageShadowsEnabled = false
+        case nil:
+            view.backgroundColor = .systemBackground
+            view.pageShadowsEnabled = true
+        }
+    }
+
     func updateUIView(_ view: PDFView, context: Context) {
         context.coordinator.parent = self
+        applyBackground(to: view)
         guard let document = view.document,
               let current = view.currentPage else { return }
         if document.index(for: current) != page, let target = document.page(at: page) {

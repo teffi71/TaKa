@@ -31,6 +31,7 @@ enum Prefs {
     static let appearance = "appearance"
     static let onboardingDone = "onboardingDone"
     static let spellerTable = "spellerTable"
+    static let nightPDFStyle = "nightPDFStyle"
 }
 
 /// Where the reader should open.

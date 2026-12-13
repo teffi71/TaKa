@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.favorites) private var favoritesRaw = ""
     @AppStorage(Prefs.appearance) private var appearanceRaw = Appearance.system.rawValue
     @AppStorage(Prefs.onboardingDone) private var onboardingDone = false
+    @AppStorage(Prefs.nightPDFStyle) private var nightPDFStyleRaw = NightPDFStyle.inverted.rawValue
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -24,8 +25,13 @@ struct SettingsView: View {
                             Text(appearance.label).tag(appearance.rawValue)
                         }
                     }
+                    Picker("Night view of PDFs", selection: $nightPDFStyleRaw) {
+                        ForEach(NightPDFStyle.allCases) { style in
+                            Text(style.label).tag(style.rawValue)
+                        }
+                    }
                 } footer: {
-                    Text("Night mode tints everything red so your eyes stay adapted to the dark.")
+                    Text("Night mode tints everything red so your eyes stay adapted to the dark. For your own PDFs, \"Inverted\" turns white paper black; \"Dimmed\" keeps the page as printed and works better with a lot of colour.")
                 }
 
                 Section {

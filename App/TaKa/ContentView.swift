@@ -147,10 +147,14 @@ struct ContentView: View {
         }
 
         section("Tools") {
-            HStack(spacing: 10) {
-                toolTile(title: "Spelling helper", subtitle: "Spell a word, BOS or ICAO", systemImage: "character.textbox", route: .speller)
-                toolTile(title: "DTG calculator", subtitle: "Date ↔ DTG", systemImage: "clock.arrow.2.circlepath", route: .dtgCalculator)
+            VStack(spacing: 0) {
+                toolRow(title: "Spelling helper", subtitle: "Spell a word, BOS or ICAO", systemImage: "character.textbox", route: .speller)
+                Divider()
+                    .overlay(theme.separator)
+                    .padding(.leading, 72)
+                toolRow(title: "DTG calculator", subtitle: "Date ↔ DTG", systemImage: "clock.arrow.2.circlepath", route: .dtgCalculator)
             }
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
         }
 
         section("My cards") {
@@ -277,25 +281,32 @@ struct ContentView: View {
         }
     }
 
-    private func toolTile(title: LocalizedStringKey, subtitle: LocalizedStringKey, systemImage: String, route: ToolRoute) -> some View {
+    /// A tool, shown like a card row so all sections look the same.
+    private func toolRow(title: LocalizedStringKey, subtitle: LocalizedStringKey, systemImage: String, route: ToolRoute) -> some View {
         NavigationLink(value: route) {
-            VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(theme.toolAccent)
-                    .frame(width: 38, height: 38)
-                    .background(theme.iconBackground(theme.toolAccent), in: RoundedRectangle(cornerRadius: 11))
-                Text(title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(theme.text)
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(theme.secondaryText)
+                    .frame(width: 42, height: 42)
+                    .background(theme.iconBackground(theme.toolAccent), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(theme.text)
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(theme.secondaryText)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(theme.secondaryText.opacity(0.6))
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

@@ -305,4 +305,103 @@ final class BundledCardsTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Sheet order
+
+    private func folded(_ number: Int, _ title: String, _ body: String) -> String {
+        "\(number). \(title)\nZeile mit Inhalt\n\(body)"
+    }
+
+    /// A folded card printed twice (two identical rows), front sheet and back sheet,
+    /// like a 4 × 2 leporello with the cover on the far right of the front.
+    private func leporelloSheet() -> [SheetCell] {
+        let front = [folded(4, "Abschnitt Vier Teil 1", "Alpha Bravo Charlie Delta Echo"),
+                     folded(4, "Abschnitt Vier Teil 2", "Foxtrot Golf Hotel India Juliett"),
+                     folded(5, "Abschnitt Fuenf", "Kilo Lima Mike November Oscar"),
+                     "Taschenkarte\nBeispielkarte zum Testen\nHerausgegeben fuer Tests Stand 2026"]
+        let back = [folded(1, "Abschnitt Eins", "Papa Quebec Romeo Sierra Tango"),
+                    folded(2, "Abschnitt Zwei", "Uniform Victor Whiskey Xray Yankee"),
+                    folded(3, "Abschnitt Drei Teil 1", "Zulu Anton Berta Caesar Dora"),
+                    folded(3, "Abschnitt Drei Teil 2", "Emil Friedrich Gustav Heinrich Ida")]
+        var cells: [SheetCell] = []
+        for (page, texts) in [front, back].enumerated() {
+            for row in 0..<2 {
+                for (column, text) in texts.enumerated() {
+                    // The second copy differs a little, as extracted text often does.
+                    let copy = row == 0 ? text : text.replacingOccurrences(of: "Zeile mit", with: "Zeile  mit")
+                    cells.append(SheetCell(page: page, row: row, column: column, text: copy))
+                }
+            }
+        }
+        return cells
+    }
+
+    func testSheetOrderAutomaticUsesSectionNumbers() {
+        let cells = leporelloSheet()
+        let order = SheetOrder.suggest(cells, columns: 4, rows: 2, mode: .automatic)
+        let firstLines = order.map { cells[$0].text.split(separator: "\n").first.map(String.init) ?? "" }
+        XCTAssertEqual(firstLines, [
+            "Taschenkarte",
+            "1. Abschnitt Eins",
+            "2. Abschnitt Zwei",
+            "3. Abschnitt Drei Teil 1",
+            "3. Abschnitt Drei Teil 2",
+            "4. Abschnitt Vier Teil 1",
+            "4. Abschnitt Vier Teil 2",
+            "5. Abschnitt Fuenf",
+        ])
+        XCTAssertTrue(order.allSatisfy { cells[$0].row == 0 }, "Copies in the second row are left out")
+    }
+
+    func testSheetOrderDoubleSidedWithoutNumbers() {
+        // One two-sided card printed eight times: every cell on a page is the same.
+        var cells: [SheetCell] = []
+        for page in 0..<2 {
+            for row in 0..<2 {
+                for column in 0..<4 {
+                    let text = page == 0
+                        ? "Vorderseite der Karte\nPersoenliche Ausstattung Liste"
+                        : "Rueckseite der Karte\nKleidung Papiere Hygiene Medizin"
+                    cells.append(SheetCell(page: page, row: row, column: column, text: text))
+                }
+            }
+        }
+        let order = SheetOrder.suggest(cells, columns: 4, rows: 2, mode: .automatic)
+        XCTAssertEqual(order.map { cells[$0].page }, [0, 1])
+    }
+
+    func testSheetOrderLongAndShortEdge() {
+        // Four different fronts on a 2 × 2 sheet; each back says which front it belongs to.
+        var cells: [SheetCell] = []
+        let names = ["Anton", "Berta", "Caesar", "Dora"]
+        for row in 0..<2 {
+            for column in 0..<2 {
+                let name = names[row * 2 + column]
+                cells.append(SheetCell(page: 0, row: row, column: column, text: "Vorne \(name) eins zwei drei"))
+            }
+        }
+        for row in 0..<2 {
+            for column in 0..<2 {
+                // Long edge: the back of (row, c) sits at (row, 1 - c).
+                let name = names[row * 2 + (1 - column)]
+                cells.append(SheetCell(page: 1, row: row, column: column, text: "Hinten \(name) vier fuenf sechs"))
+            }
+        }
+        let long = SheetOrder.suggest(cells, columns: 2, rows: 2, mode: .longEdge).map { cells[$0].text }
+        XCTAssertEqual(long.prefix(2), ["Vorne Anton eins zwei drei", "Hinten Anton vier fuenf sechs"])
+        XCTAssertEqual(long.count, 8)
+        let short = SheetOrder.suggest(cells, columns: 2, rows: 2, mode: .shortEdge)
+        XCTAssertEqual(short.count, 8)
+        XCTAssertEqual(cells[short[1]].page, 1)
+        XCTAssertEqual(cells[short[1]].row, 1, "Short edge mirrors the rows")
+        XCTAssertEqual(cells[short[1]].column, 0)
+    }
+
+    func testSectionNumberOnlyAtStart() {
+        XCTAssertEqual(SheetOrder.sectionNumber(in: "12. Abschnitt\nText"), 12)
+        XCTAssertNil(SheetOrder.sectionNumber(in: "Stand: 10.03.2026"))
+        XCTAssertNil(SheetOrder.sectionNumber(in: "1x lang (3 Sekunden)"))
+        XCTAssertNil(SheetOrder.sectionNumber(in: "Titel\nZweite Zeile\nDritte Zeile\n4. Zu weit unten"))
+    }
 }
+
