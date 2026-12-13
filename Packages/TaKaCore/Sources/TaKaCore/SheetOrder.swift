@@ -128,22 +128,37 @@ public enum SheetOrder {
     // MARK: Section numbers
 
     /// The section number a cell starts with, such as 3 for "3. Leitlinie …".
-    /// Only the first three lines are checked, so numbered lists inside a card don't count.
+    ///
+    /// Only the first three lines are checked, so numbered lists inside a card don't
+    /// count. The lines are joined first, and the number may follow a letter directly,
+    /// because PDF text often comes glued or split: "Schutzmaßnahmen3. Leitlinie",
+    /// or "3." on a line of its own.
     public static func sectionNumber(in text: String) -> Int? {
-        for line in leadingLines(text) {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            var digits = ""
-            var rest = Substring(trimmed)
-            while let first = rest.first, first.isASCII, first.isNumber, digits.count < 2 {
-                digits.append(first)
-                rest = rest.dropFirst()
+        let head = Array(leadingLines(text).joined(separator: " "))
+        var i = 0
+        while i < head.count {
+            let c = head[i]
+            let previous: Character? = i > 0 ? head[i - 1] : nil
+            guard c.isASCII, c.isNumber else {
+                i += 1
+                continue
             }
-            guard !digits.isEmpty, rest.hasPrefix(".") else { continue }
-            rest = rest.dropFirst()
-            guard let space = rest.first, space == " " else { continue }
-            let afterSpace = rest.drop(while: { $0 == " " })
-            guard let letter = afterSpace.first, letter.isLetter else { continue }
-            return Int(digits)
+            var j = i
+            var digits = ""
+            while j < head.count, head[j].isASCII, head[j].isNumber {
+                digits.append(head[j])
+                j += 1
+            }
+            // Not part of a date or decimal number ("10.03.2026", "2,5").
+            let standsAlone = previous.map { !($0.isNumber || $0 == "." || $0 == ",") } ?? true
+            if standsAlone, digits.count <= 2, j < head.count, head[j] == "." {
+                var k = j + 1
+                while k < head.count, head[k] == " " { k += 1 }
+                if k > j + 1, k < head.count, head[k].isLetter {
+                    return Int(digits)
+                }
+            }
+            i = j
         }
         return nil
     }

@@ -402,6 +402,11 @@ final class BundledCardsTests: XCTestCase {
         XCTAssertNil(SheetOrder.sectionNumber(in: "Stand: 10.03.2026"))
         XCTAssertNil(SheetOrder.sectionNumber(in: "1x lang (3 Sekunden)"))
         XCTAssertNil(SheetOrder.sectionNumber(in: "Titel\nZweite Zeile\nDritte Zeile\n4. Zu weit unten"))
+        // Glued to the previous word, split over two lines, or after a panel number.
+        XCTAssertEqual(SheetOrder.sectionNumber(in: "Schutzmassnahmen3. Leitlinie zur Taktik"), 3)
+        XCTAssertEqual(SheetOrder.sectionNumber(in: "3.\nLeitlinie zur Taktik"), 3)
+        XCTAssertEqual(SheetOrder.sectionNumber(in: "6\n4. Leitlinien zur Koordinierung"), 4)
+        XCTAssertNil(SheetOrder.sectionNumber(in: "Ziel 10.03. Text\nWert 2,5. Liter"))
     }
 }
 
