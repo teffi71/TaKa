@@ -1,0 +1,108 @@
+import SwiftUI
+import TaKaCore
+
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var library: CardLibrary
+
+    @AppStorage(Prefs.showDTG) private var showDTG = true
+    @AppStorage(Prefs.dtgStyle) private var dtgStyleRaw = DTGStyle.local.rawValue
+    @AppStorage(Prefs.keepAwake) private var keepAwake = false
+    @AppStorage(Prefs.rememberLast) private var rememberLast = true
+    @AppStorage(Prefs.textScale) private var textScale = 1.0
+    @AppStorage(Prefs.favorites) private var favoritesRaw = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Show DTG clock", isOn: $showDTG)
+                    Picker("Format", selection: $dtgStyleRaw) {
+                        ForEach(DTGStyle.allCases, id: \.self) { style in
+                            Text(style.label).tag(style.rawValue)
+                        }
+                    }
+                    .disabled(!showDTG)
+                } header: {
+                    Text("DTG clock")
+                } footer: {
+                    Text(verbatim: "121530dec26 · 121530Adec26 · 121430Zdec26")
+                }
+
+                Section("Reading") {
+                    Toggle("Keep screen on while reading", isOn: $keepAwake)
+                    Toggle("Remember last card", isOn: $rememberLast)
+                    VStack(alignment: .leading) {
+                        Text("Text size")
+                        Slider(value: $textScale, in: 0.7...2.5)
+                    }
+                    Button("Reset text size") { textScale = 1.0 }
+                }
+
+                Section {
+                    ForEach(0..<FavoriteSlots.count, id: \.self) { slot in
+                        favoriteRow(slot)
+                    }
+                } header: {
+                    Text("Favorites")
+                } footer: {
+                    Text("Open a card page and tap the star to save it as a favorite.")
+                }
+
+                Section("About") {
+                    LabeledContent("Version", value: appVersion)
+                    if let url = URL(string: "https://github.com/teffi71/TaKa") {
+                        Link("Source code on GitHub", destination: url)
+                    }
+                    Text("Not an official app of the THW or any other organisation. The cards do not replace training. Check the content against your current regulations.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func favoriteRow(_ slot: Int) -> some View {
+        let slots = FavoriteSlots.decode(favoritesRaw)
+        let fav = slots[slot]
+        return HStack {
+            Circle()
+                .fill(FavoriteSlots.colors[slot])
+                .frame(width: 12, height: 12)
+            if let fav, let card = library.card(withID: fav.cardID) {
+                let pageTitle = card.pages.indices.contains(fav.page) ? card.pages[fav.page].title : ""
+                Text(verbatim: "\(card.title) – \(pageTitle)")
+                    .lineLimit(1)
+            } else {
+                Text("No favorite")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if fav != nil {
+                Button(role: .destructive) {
+                    var updated = slots
+                    updated[slot] = nil
+                    favoritesRaw = FavoriteSlots.encode(updated)
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("Remove favorite"))
+            }
+        }
+    }
+
+    private var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "–"
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? version : "\(version) (\(build))"
+    }
+}

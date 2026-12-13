@@ -1,0 +1,42 @@
+---
+id: ueber
+title: Über TaKa
+subtitle: Hinweise, Lizenz, eigene Karten
+order: 999
+updated: 2026-12-12
+---
+
+# Wichtiger Hinweis
+
+TaKa – Taschenkarten für BOS ist ein privates Open-Source-Projekt. Es ist **keine offizielle App** des THW, einer Feuerwehr oder einer Hilfsorganisation und unabhängig von anderen Apps mit ähnlichem Namen.
+
+- Die Karten fassen öffentlich zugängliche Quellen zusammen. Jede Karte nennt ihre Quellen auf der letzten Seite.
+- Die Karten **ersetzen keine Ausbildung** und keine Dienstvorschrift.
+- Verbindlich sind die Vorschriften deiner Organisation und deines Landes in der jeweils gültigen Fassung.
+- Fehler gefunden? Bitte als Issue im GitHub-Repository melden.
+
+# Bedienung
+
+- **Blättern**: Bildschirmrand links oder rechts antippen oder wischen.
+- **Vollbild**: Mitte antippen blendet die Leisten aus und wieder ein.
+- **Schrift**: mit zwei Fingern zoomen.
+- **Seiten**: die Seitenzahl oben rechts öffnet das Inhaltsverzeichnis.
+- **Favoriten**: auf einer Seite den Stern antippen und einen der vier Plätze wählen.
+- **Suche**: in der Kartenliste nach unten ziehen und einen Begriff eingeben.
+
+# Eigene Karten
+
+Eigene Karten kannst du als **PDF** oder **Bild** hinzufügen:
+
+1. In der Kartenliste auf **+** tippen und die Datei aus der Dateien-App wählen.
+2. Oder in einer anderen App „Teilen“ → „TaKa“ wählen.
+
+Eigene Karten bleiben nur auf deinem Gerät. Zum Löschen in der Liste nach links wischen.
+
+> Tipp: In LibreOffice oder Word eine Seite im Taschenformat gestalten und als PDF exportieren.
+
+# Lizenz
+
+- App-Code: MIT-Lizenz.
+- Mitgelieferte Karten: CC BY-SA 4.0.
+- Quelltext, Kartenformat und Mitmachen: github.com/teffi71/TaKa

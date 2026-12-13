@@ -1,0 +1,65 @@
+import Foundation
+
+/// Where a card comes from.
+public enum CardSource: Hashable, Sendable {
+    /// A Markdown card shipped inside the app bundle.
+    case builtIn
+    /// A PDF the user imported. `fileName` is relative to the user-cards folder.
+    case userPDF(fileName: String)
+}
+
+/// One pocket card ("Taschenkarte") with one or more pages.
+public struct Card: Identifiable, Hashable, Sendable {
+    public let id: String
+    public var title: String
+    public var subtitle: String?
+    /// Sort order in the card list (lower comes first).
+    public var order: Int
+    /// Free-text "last updated" value from the card's front matter.
+    public var updated: String?
+    public var source: CardSource
+    public var pages: [CardPage]
+
+    public init(id: String,
+                title: String,
+                subtitle: String? = nil,
+                order: Int = 500,
+                updated: String? = nil,
+                source: CardSource = .builtIn,
+                pages: [CardPage]) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.order = order
+        self.updated = updated
+        self.source = source
+        self.pages = pages
+    }
+}
+
+public struct CardPage: Hashable, Sendable {
+    public let index: Int
+    public var title: String
+    public var blocks: [Block]
+    /// Plain text of the page, used for search.
+    public var plainText: String
+
+    public init(index: Int, title: String, blocks: [Block], plainText: String) {
+        self.index = index
+        self.title = title
+        self.blocks = blocks
+        self.plainText = plainText
+    }
+}
+
+/// The small subset of Markdown that cards may use.
+/// Inline formatting (bold, italic, links) stays inside the strings and is
+/// rendered by the app.
+public enum Block: Hashable, Sendable {
+    case heading(level: Int, text: String)
+    case paragraph(String)
+    case bullets([String])
+    case numbered([String])
+    case table(header: [String], rows: [[String]])
+    case note(String)
+}

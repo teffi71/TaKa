@@ -1,0 +1,35 @@
+import SwiftUI
+
+@main
+struct TaKaApp: App {
+    @StateObject private var library = CardLibrary()
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environmentObject(library)
+                .onOpenURL { url in
+                    // Files opened via "Open in…" / share sheet.
+                    library.importFile(at: url)
+                }
+        }
+    }
+}
+
+/// Keys for values kept in UserDefaults.
+enum Prefs {
+    static let showDTG = "showDTG"
+    static let dtgStyle = "dtgStyle"
+    static let keepAwake = "keepAwake"
+    static let rememberLast = "rememberLast"
+    static let lastCardID = "lastCardID"
+    static let lastPage = "lastPage"
+    static let textScale = "textScale"
+    static let favorites = "favorites"
+}
+
+/// Where the reader should open.
+struct ReaderTarget: Hashable {
+    let cardID: String
+    let page: Int
+}

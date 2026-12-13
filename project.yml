@@ -1,0 +1,80 @@
+# XcodeGen project definition. Generate the Xcode project with:
+#   brew install xcodegen
+#   xcodegen generate
+name: TaKa
+
+options:
+  bundleIdPrefix: org.gliessmann
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Set your Apple team ID here or in Xcode (Signing & Capabilities).
+    DEVELOPMENT_TEAM: ""
+
+packages:
+  TaKaCore:
+    path: Packages/TaKaCore
+
+targets:
+  TaKa:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/TaKa
+      - path: App/Resources
+        buildPhase: resources
+      - path: Cards
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: TaKaCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.gliessmann.taka
+        PRODUCT_NAME: TaKa
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+    info:
+      path: App/TaKa/Info.plist
+      properties:
+        CFBundleDisplayName: TaKa
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, de]
+        LSApplicationCategoryType: public.app-category.reference
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: PDF
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf]
+          - CFBundleTypeName: Image
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.image]
+    scheme:
+      gatherCoverageData: false
