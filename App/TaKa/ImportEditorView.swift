@@ -45,6 +45,7 @@ struct ImportEditorView: View {
                 .padding(16)
             }
             .background(theme.background)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(step == 1 ? Text("Add card") : Text("Select areas"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -270,12 +271,11 @@ struct ImportEditorView: View {
                 }
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     if item.page == page {
-                        cellView(rect: item.rect, size: size, number: index + 1, rotation: item.rotation, selected: true, dimmed: false)
-                            .onTapGesture {
-                                guard interactive else { return }
-                                items.remove(at: index)
-                                lastTouched = nil
-                            }
+                        cellView(rect: item.rect, size: size, number: index + 1, rotation: item.rotation,
+                                 selected: true, dimmed: false, interactive: interactive) {
+                            items.remove(at: index)
+                            lastTouched = nil
+                        }
                     }
                 }
                 if let drag = dragRect {
@@ -292,22 +292,20 @@ struct ImportEditorView: View {
                              number: index.map { $0 + 1 },
                              rotation: index.map { items[$0].rotation } ?? 0,
                              selected: index != nil,
-                             dimmed: interactive && index == nil && !items.isEmpty)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            guard interactive else { return }
-                            toggle(page: page, cell: cell)
-                        }
-                        .accessibilityElement()
-                        .accessibilityLabel(index.map { Text("Area selected as page \($0 + 1)") } ?? Text("Area not selected"))
-                        .accessibilityAddTraits(.isButton)
+                             dimmed: interactive && index == nil && !items.isEmpty,
+                             interactive: interactive) {
+                        toggle(page: page, cell: cell)
+                    }
                 }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
-    private func cellView(rect: CGRect, size: CGSize, number: Int?, rotation: Int, selected: Bool, dimmed: Bool) -> some View {
+    /// One area on the page. It is placed with `position` (not `offset`), so the
+    /// tap area really sits where the cell is drawn.
+    private func cellView(rect: CGRect, size: CGSize, number: Int?, rotation: Int, selected: Bool, dimmed: Bool,
+                          interactive: Bool, action: @escaping () -> Void) -> some View {
         ZStack {
             Rectangle()
                 .fill(dimmed ? Color.black.opacity(0.35) : Color.clear)
@@ -330,7 +328,16 @@ struct ImportEditorView: View {
             }
         }
         .frame(width: rect.width * size.width, height: rect.height * size.height)
-        .offset(x: rect.minX * size.width, y: rect.minY * size.height)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard interactive else { return }
+            action()
+        }
+        .allowsHitTesting(interactive)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(number.map { Text("Area selected as page \($0)") } ?? Text("Area not selected"))
+        .accessibilityAddTraits(.isButton)
+        .position(x: rect.midX * size.width, y: rect.midY * size.height)
     }
 
     private func drawGesture(size: CGSize) -> some Gesture {

@@ -9,6 +9,7 @@ struct TaKaApp: App {
             ContentView()
                 .environmentObject(library)
                 .appAppearance()
+                .background(KeyboardDismissInstaller())
                 .onOpenURL { url in
                     // Files opened via "Open in…" / share sheet.
                     library.beginImport(from: url)

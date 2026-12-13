@@ -376,11 +376,6 @@ struct DTGHeroView: View {
                     .foregroundStyle(theme.heroSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-
-                Text("Tap: change format · Hold: copy")
-                    .font(.caption)
-                    .foregroundStyle(theme.heroSecondary.opacity(0.8))
-                    .padding(.top, 6)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 18)

@@ -91,6 +91,7 @@ struct SpellerView: View {
             .padding(16)
         }
         .background(theme.background.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Spelling helper")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: copied)
@@ -164,6 +165,7 @@ struct DTGCalculatorView: View {
             .padding(16)
         }
         .background(theme.background.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("DTG calculator")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: copied)
