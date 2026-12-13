@@ -17,7 +17,9 @@ TaKa ist eine iOS-App für Helferinnen und Helfer im THW, in Feuerwehren und Hil
 - Laufende DTG-Uhr (`121530dec26`, `121530Adec26` oder `121430Zdec26`): antippen wechselt das Format, gedrückt halten kopiert
 - Bildschirm bleibt beim Lesen an (optional), letzte Karte und Seite werden gemerkt
 - Eigene Karten als PDF oder Bild (Dateien-App, Teilen, „Öffnen in…“)
-- Import-Editor für Druckbögen: Raster wählen (z. B. 4 × 2) oder Rahmen ziehen, Felder in Lesereihenfolge antippen – jedes Feld wird eine eigene, scharfe und durchsuchbare Seite
+- Import-Editor für Druckbögen: Raster wählen (z. B. 4 × 2) oder Rahmen ziehen – jedes Feld wird eine eigene, scharfe und durchsuchbare Seite
+- Vorschlag der Lesereihenfolge: doppelte Exemplare weglassen, nach Abschnittsnummern sortieren, sonst Vorder-/Rückseite (lange oder kurze Kante)
+- Nachtansicht für eigene PDFs: invertiert oder gedimmt
 - Eigene Karten per langem Drücken umbenennen, neu zuschneiden oder löschen
 - Werkzeuge: Buchstabier-Helfer (BOS oder ICAO) und DTG-Rechner (Datum ↔ DTG)
 - Komplett offline, kein Konto, kein Tracking
@@ -141,7 +143,7 @@ TaKa is an iOS app for members of the THW, fire brigades and relief organisation
 
 > Not an official app of the THW or any other organisation, and independent of other apps with similar names. The cards summarise public sources and do not replace training or regulations.
 
-**Features:** native cards with dark and red night mode, adjustable text size and full-text search; tap or swipe to turn pages; four favorites; live DTG clock; import editor that splits print sheets (e.g. 4 × 2 pocket cards) into single pages; spelling helper (BOS/ICAO) and DTG calculator; fully offline, no account, no tracking.
+**Features:** native cards with dark and red night mode, adjustable text size and full-text search; tap or swipe to turn pages; four favorites; live DTG clock; import editor that splits print sheets (e.g. 4 × 2 pocket cards) into single pages and suggests the reading order (duplicates left out, section numbers, double-sided); inverted or dimmed night view for your own PDFs; spelling helper (BOS/ICAO) and DTG calculator; fully offline, no account, no tracking.
 
 **Building:** Xcode 16+ and XcodeGen – `brew install xcodegen && xcodegen generate && open TaKa.xcodeproj`, then pick your team under *Signing & Capabilities*. Core tests: `swift test --package-path Packages/TaKaCore`.
 
