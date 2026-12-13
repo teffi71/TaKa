@@ -463,7 +463,7 @@ struct ImportEditorView: View {
         for pageNumber in 0..<document.pageCount {
             guard let page = document.page(at: pageNumber) else { continue }
             for (index, cell) in grid.cells.enumerated() {
-                let text = page.selection(for: PDFCropper.pageRect(for: cell, in: page))?.string ?? ""
+                let text = PDFCropper.readingText(of: page, in: cell)
                 cells.append(SheetCell(page: pageNumber,
                                        row: index / grid.columns,
                                        column: index % grid.columns,

@@ -133,6 +133,38 @@ enum PDFCropper {
         return (output, texts)
     }
 
+    /// The text inside an area, line by line in reading order (top to bottom, then left
+    /// to right, as the page is displayed).
+    ///
+    /// PDFKit returns text in the order it is stored in the file. In print sheets that
+    /// order is often different: a heading can come after its body text, or hidden
+    /// template text can come first. Sorting the lines by position fixes that.
+    static func readingText(of page: PDFPage, in normalized: CGRect) -> String {
+        guard let selection = page.selection(for: pageRect(for: normalized, in: page)) else { return "" }
+        let rotation = normalizedRotation(page.rotation)
+        let lines: [(row: CGFloat, column: CGFloat, text: String)] = selection.selectionsByLine().compactMap { line in
+            guard let text = line.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
+                return nil
+            }
+            let b = line.bounds(for: page)
+            // Position as displayed: row grows downwards, column grows to the right.
+            switch rotation {
+            case 90: return (b.midX, b.midY, text)
+            case 180: return (b.midY, -b.midX, text)
+            case 270: return (-b.midX, -b.midY, text)
+            default: return (-b.midY, b.midX, text)
+            }
+        }
+        // Rows are rounded to 3-point steps, so words of one line that sit a little
+        // higher or lower still count as the same row.
+        let sorted = lines.sorted { a, b in
+            let rowA = (a.row / 3).rounded(), rowB = (b.row / 3).rounded()
+            if rowA != rowB { return rowA < rowB }
+            return a.column < b.column
+        }
+        return sorted.map(\.text).joined(separator: "\n")
+    }
+
     /// Preview image of a page as displayed (rotation applied).
     static func thumbnail(of page: PDFPage, maxSide: CGFloat = 1400) -> UIImage {
         page.thumbnail(of: CGSize(width: maxSide, height: maxSide), for: .cropBox)
